@@ -27,6 +27,7 @@ function renderRow(current: Ledger) {
         avatarUrl={null}
         onOpenProfile={vi.fn()}
         onOpenAccounts={vi.fn()}
+        onOpenSearch={vi.fn()}
       />
     </ActiveLedgerContext>,
   )

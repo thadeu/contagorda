@@ -253,6 +253,22 @@
     animation: spin-live 1s linear infinite !important;
   }
 
+  /* The search bar rises from the foot when the magnifier is pressed: a short
+     spring past its place and back, so it reads as summoned rather than
+     switched on. Leaving is quicker and plain — nobody watches a bar go. */
+  .search-pop {
+    transition:
+      transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.2s ease !important;
+    will-change: transform, opacity;
+  }
+
+  .search-pop[data-open='false'] {
+    transition:
+      transform 0.2s ease-in,
+      opacity 0.16s ease-in !important;
+  }
+
   .slide-away[data-hidden='true'] {
     transform: translateY(calc(100% + 1rem));
   }
@@ -376,6 +392,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .slide-away,
+    .search-pop,
+    .search-pop[data-open='false'],
     .sheet-snap,
     .fade-in,
     .switch-motion {

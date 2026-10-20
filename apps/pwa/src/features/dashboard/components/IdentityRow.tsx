@@ -8,6 +8,7 @@ interface IdentityRowProps {
   avatarUrl: string | null
   onOpenProfile: () => void
   onOpenAccounts: () => void
+  onOpenSearch: () => void
 }
 
 /**
@@ -34,16 +35,16 @@ interface IdentityRowProps {
  * shrunken photo — a gradient touching the image directly reads as a coloured
  * fringe on the face.
  *
- * Search and notifications are here because the layout was asked for, and they
- * do nothing because there is nothing behind them yet. They are dimmed so the
- * row can be judged as a shape without either of them being mistaken for a
- * working feature.
+ * The magnifier summons the search bar at the foot of the screen. The bell
+ * does nothing yet, so it stays dimmed rather than be mistaken for a working
+ * feature.
  */
 export function IdentityRow({
   name,
   avatarUrl,
   onOpenProfile,
   onOpenAccounts,
+  onOpenSearch,
 }: IdentityRowProps) {
   const { current } = useActiveLedger()
 
@@ -71,12 +72,14 @@ export function IdentityRow({
       </button>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className="grid size-10 place-items-center rounded-2xl border border-line bg-surface text-faint opacity-50"
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Buscar lançamentos"
+          className="card-shadow grid size-10 place-items-center rounded-2xl border border-line bg-surface text-ink"
         >
           <SearchIcon className="size-[1.125rem]" />
-        </span>
+        </button>
 
         <span
           aria-hidden="true"

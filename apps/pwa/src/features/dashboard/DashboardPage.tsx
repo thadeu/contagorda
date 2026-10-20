@@ -25,7 +25,8 @@ export function DashboardPage() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [accountsOpen, setAccountsOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [visibleCount, setVisibleCount] = useState(0)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchInput = useRef<HTMLInputElement>(null)
   const { month, setMonth } = useMonth()
   const { firstName, avatarUrl, email } = useGreeting()
   const transactions = useTransactions(month)
@@ -47,6 +48,14 @@ export function DashboardPage() {
   const totalCents = sum(expenses)
   const paidCents = sum(paid)
   const incomeCents = sum(income)
+
+  /* Focus inside the tap itself: iOS raises the keyboard only for a focus
+     that happens in the same gesture, never one from an effect after render.
+     The field is already mounted, just out of sight, so it can take it. */
+  function openSearch() {
+    setSearchOpen(true)
+    searchInput.current?.focus({ preventScroll: true })
+  }
 
   if (desktop) {
     return (
@@ -71,7 +80,7 @@ export function DashboardPage() {
         </div>
 
         <div className="-mx-3.5 pt-3">
-          <MonthList month={month} search={search} onVisibleCount={setVisibleCount} />
+          <MonthList month={month} search={search} />
         </div>
       </div>
     )
@@ -90,6 +99,7 @@ export function DashboardPage() {
         avatarUrl={avatarUrl}
         onOpenProfile={() => setProfileOpen(true)}
         onOpenAccounts={() => setAccountsOpen(true)}
+        onOpenSearch={openSearch}
       />
 
       {profileOpen && (
@@ -124,9 +134,15 @@ export function DashboardPage() {
         <SpendingCard month={month} />
       </div>
 
-      <MonthList month={month} search={search} onVisibleCount={setVisibleCount} />
+      <MonthList month={month} search={search} />
 
-      <SearchDock term={search} onTermChange={setSearch} pinned={visibleCount <= 2} />
+      <SearchDock
+        ref={searchInput}
+        open={searchOpen}
+        term={search}
+        onTermChange={setSearch}
+        onClose={() => setSearchOpen(false)}
+      />
     </div>
   )
 }

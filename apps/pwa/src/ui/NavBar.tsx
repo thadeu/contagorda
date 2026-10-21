@@ -29,7 +29,7 @@ export function NavBar({ title, leading, trailing, topInset = false }: NavBarPro
   return (
     <header
       className={`flex items-center gap-2 px-3.5 pb-3 ${
-        topInset ? 'pt-[max(0.5rem,calc(env(safe-area-inset-top)-0.625rem))]' : 'pt-3'
+        topInset ? 'pt-[max(0.5rem,calc(env(safe-area-inset-top)-1rem))]' : 'pt-3'
       }`}
     >
       <div className="flex flex-1 justify-start">{leading}</div>

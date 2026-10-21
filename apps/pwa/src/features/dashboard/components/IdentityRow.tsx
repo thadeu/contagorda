@@ -49,7 +49,7 @@ export function IdentityRow({
   const { current } = useActiveLedger()
 
   return (
-    <header className="flex items-center gap-3 px-4 pt-[max(0.5rem,calc(env(safe-area-inset-top)-0.625rem))] pb-1">
+    <header className="flex items-center gap-3 px-4 pt-[max(0.5rem,calc(env(safe-area-inset-top)-1rem))] pb-1">
       <button
         type="button"
         onClick={onOpenProfile}

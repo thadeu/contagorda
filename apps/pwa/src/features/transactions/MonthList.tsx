@@ -23,7 +23,7 @@ import { TransactionRow } from './components/TransactionRow'
 import { TransactionSheet } from './components/TransactionSheet'
 import { EmptyState } from '@/ui/EmptyState'
 import { NavButton } from '@/ui/NavBar'
-import { FilterIcon, PlusIcon } from '@/ui/icons'
+import { FilterIcon } from '@/ui/icons'
 import { Button } from '@/ui/Button'
 import { UndoBar } from '@/ui/UndoBar'
 import { useTransactionEditor } from './transactionEditorContext'
@@ -40,6 +40,11 @@ interface MonthListProps {
    * "A pagar" with one row left is a short list however long the month is.
    */
   onVisibleCount?: (count: number) => void
+  /**
+   * The desktop's list: one panel holding the header and every day, flat.
+   * Without it each day is a card of its own on the page, as on the phone.
+   */
+  framed?: boolean
 }
 
 /**
@@ -56,7 +61,7 @@ interface MonthListProps {
  * question being asked is "where is that row", and a tab that hides the answer
  * turns a search into a guess about which tab to be on first.
  */
-export function MonthList({ month, search = '', onVisibleCount }: MonthListProps) {
+export function MonthList({ month, search = '', onVisibleCount, framed = false }: MonthListProps) {
   const { status, scope, sort, recurring, by, setStatus, setScope, setView } = useStatusFilter()
   const transactions = useTransactions(month)
   const categories = useCategories()
@@ -97,6 +102,13 @@ export function MonthList({ month, search = '', onVisibleCount }: MonthListProps
   const recurringCount = all.filter((t) => t.recurring_series_id !== null).length
 
   const categoryMap = new Map((categories.data ?? []).map((c) => [c.id, c]))
+
+  /*
+   * Names under the rows only when the ledger is shared: on a space of one,
+   * every row would carry the same name and say nothing.
+   */
+  const memberList = members.data ?? []
+  const authors = new Map(memberList.length > 1 ? memberList.map((m) => [m.id, m.name.split(' ')[0]]) : [])
   const byDay = groupsByDay(sort)
   const groups = byDay ? groupByDay(visible, LIST_ORDER) : []
   const flat = byDay ? [] : sortRows(visible, sort, categoryMap)
@@ -119,34 +131,36 @@ export function MonthList({ month, search = '', onVisibleCount }: MonthListProps
 
   return (
     <>
-      <div className="flex items-center gap-2 px-3.5 py-3">
-        <p className="min-w-0 flex-1 truncate text-sm text-muted">
-          {searching ? (
-            <>
-              <span className="font-semibold text-ink">{visible.length}</span>{' '}
-              {visible.length === 1 ? 'resultado' : 'resultados'}
-            </>
-          ) : scoped ? (
-            <>
-              <span className="font-semibold text-ink">{visible.length}</span>{' '}
-              {visible.length === 1 ? 'receita' : 'receitas'}
-            </>
-          ) : (
-            <>
-              <span className="font-semibold text-ink">
-                {paid.length} de {all.length}
-              </span>{' '}
-              {all.length === 1 ? 'lançamento pago' : 'lançamentos pagos'}
-            </>
-          )}
-        </p>
+      <div className={`flex items-center gap-2 ${framed ? 'px-4 pt-3.5 pb-1' : 'px-4 pt-5 pb-0.5'}`}>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[1.0625rem] font-semibold text-ink">Lançamentos</h2>
+          <p className="truncate text-xs text-muted">
+            {searching ? (
+              <>
+                <span className="font-semibold text-ink">{visible.length}</span>{' '}
+                {visible.length === 1 ? 'resultado' : 'resultados'}
+              </>
+            ) : scoped ? (
+              <>
+                <span className="font-semibold text-ink">{visible.length}</span>{' '}
+                {visible.length === 1 ? 'receita' : 'receitas'}
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-ink">
+                  {paid.length} de {all.length}
+                </span>{' '}
+                {all.length === 1 ? 'pago' : 'pagos'}
+              </>
+            )}
+          </p>
+        </div>
 
         {scoped ? (
           <ScopeChip label="Receitas" onClear={() => setScope('all')} />
         ) : (
           <StatusToggle status={status} onChange={setStatus} />
         )}
-        <NavButton primary icon={PlusIcon} label="Adicionar lançamento" onClick={editor.openNew} />
         <NavButton icon={FilterIcon} label="Filtrar e ordenar" onClick={() => setFiltering(true)} />
       </div>
 
@@ -161,7 +175,7 @@ export function MonthList({ month, search = '', onVisibleCount }: MonthListProps
         {/* Everything that is not the list keeps the page's margins. Only the
             card of rows is allowed to reach the edges, because it is the only
             one that becomes the screen. */}
-        <div className="px-3.5">
+        <div className="px-4">
           {transactions.isPending && (
             <p className="px-1 py-10 text-sm text-muted">Carregando…</p>
           )}
@@ -218,18 +232,24 @@ export function MonthList({ month, search = '', onVisibleCount }: MonthListProps
         </div>
 
         {!empty && (
-          <div className="list-widening bg-surface px-4 pt-1 pb-4">
+          <div className={framed ? 'px-4 pb-2' : 'px-4 pb-4'}>
             {byDay ? (
               groups.map((group) => (
                 <DayGroupSection
                   key={group.date}
                   group={group}
                   categories={categoryMap}
+                  authors={authors}
                   onOpen={setSheet}
+                  boxed={!framed}
                 />
               ))
             ) : (
-              <ul className="pt-3">
+              <ul
+                className={
+                  framed ? 'pt-3' : 'mt-3.5 rounded-[1.375rem] border border-line bg-surface px-3.5 py-1'
+                }
+              >
                 {flat.map((transaction) => (
                   <TransactionRow
                     key={transaction.id}
@@ -237,6 +257,7 @@ export function MonthList({ month, search = '', onVisibleCount }: MonthListProps
                     category={
                       transaction.category_id ? categoryMap.get(transaction.category_id) : undefined
                     }
+                    author={transaction.created_by_id ? authors.get(transaction.created_by_id) : undefined}
                     onOpen={setSheet}
                   />
                 ))}

@@ -25,7 +25,7 @@ export function MonthDifference({ gap }: { gap: Difference }) {
   const up = gap.direction === 'more'
 
   return (
-    <p className={`px-4 text-[0.8125rem] ${up ? 'text-rise' : 'text-now'}`}>
+    <p className={`px-4 text-[0.8125rem] ${up ? 'text-rise' : 'text-in'}`}>
       <span aria-hidden="true" className="pr-1.5">
         {up ? '\u{1F615}' : '\u{2B50}'}
       </span>

@@ -1,4 +1,3 @@
-
 import { useRef, useState } from 'react'
 import { useMonth } from '@/app/useMonth'
 import { useGreeting } from '@/app/useGreeting'
@@ -6,11 +5,15 @@ import { useRefreshMonth, useTransactions } from '@/features/transactions/hooks'
 import { usePullToRefresh } from '@/ui/usePullToRefresh'
 import { Spinner } from '@/ui/Spinner'
 import { MonthList } from '@/features/transactions/MonthList'
-import { MonthBar, MonthStack, MonthSummary } from './components/MonthStack'
+import { MonthSummary } from './components/MonthStack'
+import { MonthChips } from './components/MonthChips'
 import { ProfileSheet } from './components/ProfileButton'
 import { IdentityRow } from './components/IdentityRow'
 import { SpendingCard } from './components/SpendingCard'
 import { IncomeCard } from './components/IncomeCard'
+import { CategoryCard, UpcomingCard } from './components/SideCards'
+import { PhoneTabBar } from './components/PhoneTabBar'
+import { spaceName } from './space'
 import { useDocumentCanvas } from '@/ui/useDocumentCanvas'
 import { useFadingCanvas } from '@/ui/useFadingCanvas'
 import { useActiveLedger } from '@/app/ledger/activeLedgerContext'
@@ -19,7 +22,9 @@ import { SearchDock } from '@/features/search/SearchDock'
 import { useIsDesktop } from '@/app/useIsDesktop'
 import { SEARCH_INPUT_ATTR } from '@/app/layout/useDesktopShortcuts'
 import { Kbd } from '@/app/layout/Sidebar'
-import { SearchIcon } from '@/ui/icons'
+import { PlusIcon, SearchIcon } from '@/ui/icons'
+import { useTransactionEditor } from '@/features/transactions/transactionEditorContext'
+import { monthLabel } from '@/lib/dates'
 
 export function DashboardPage() {
   const [profileOpen, setProfileOpen] = useState(false)
@@ -34,8 +39,9 @@ export function DashboardPage() {
   const content = useRef<HTMLDivElement>(null)
   const { refreshing } = usePullToRefresh(content, useRefreshMonth())
 
-  const { current, shared } = useActiveLedger()
+  const { current } = useActiveLedger()
   const desktop = useIsDesktop()
+  const editor = useTransactionEditor()
 
   useDocumentCanvas('sky')
   useFadingCanvas()
@@ -45,9 +51,15 @@ export function DashboardPage() {
   const paid = expenses.filter((t) => t.paid_at !== null)
   const income = rows.filter((t) => t.kind === 'income')
 
-  const totalCents = sum(expenses)
-  const paidCents = sum(paid)
-  const incomeCents = sum(income)
+  const summary = {
+    month,
+    remainingCents: sum(expenses) - sum(paid),
+    paidCents: sum(paid),
+    totalCents: sum(expenses),
+    incomeCents: sum(income),
+    paidCount: paid.length,
+    count: expenses.length,
+  }
 
   /* Focus inside the tap itself: iOS raises the keyboard only for a focus
      that happens in the same gesture, never one from an effect after render.
@@ -59,47 +71,59 @@ export function DashboardPage() {
 
   if (desktop) {
     return (
-      <div ref={content} className="px-8 pt-7 pb-16">
-        <header className="flex items-center gap-3 pb-5">
-          <MonthBar month={month} onMonthChange={setMonth} className="w-[22rem]" />
+      <div ref={content} className="flex flex-col gap-5 px-8 pt-7 pb-12">
+        <header className="flex flex-wrap items-center gap-3">
+          <div className="mr-auto min-w-48">
+            <p className="text-[0.8125rem] text-muted">{spaceName(current) || firstName || 'Você'}</p>
+            <h1 className="text-[1.75rem] font-semibold tracking-[-0.025em] text-ink first-letter:uppercase">
+              {monthLabel(month)}
+            </h1>
+          </div>
+
+          <MonthChips month={month} onChange={setMonth} span={[2, 2]} variant="segment" />
 
           <DesktopSearch value={search} onChange={setSearch} />
+
+          <button
+            type="button"
+            onClick={editor.openNew}
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-fill px-[1.125rem] text-sm font-semibold text-on-fill"
+          >
+            <PlusIcon className="size-[1.125rem]" strokeWidth={2.2} aria-hidden="true" />
+            Novo lançamento
+          </button>
         </header>
 
-        <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
-          <MonthSummary
-            wide
-            remainingCents={totalCents - paidCents}
-            paidCents={paidCents}
-            totalCents={totalCents}
-            incomeCents={incomeCents}
-          />
+        <div className="flex flex-col gap-3 lg:flex-row">
+          <MonthSummary wide className="lg:flex-[2]" {...summary} />
 
-          <IncomeCard month={month} />
-          <SpendingCard month={month} />
+          <div className="lg:flex-1">
+            <IncomeCard month={month} detailed />
+          </div>
         </div>
 
-        <div className="-mx-3.5 pt-3">
-          <MonthList month={month} search={search} />
+        <div className="flex flex-col items-start gap-3 lg:flex-row">
+          <div className="w-full min-w-0 rounded-card border border-line bg-surface p-2 lg:flex-[2]">
+            <MonthList month={month} search={search} framed />
+          </div>
+
+          <aside className="flex w-full min-w-0 flex-col gap-3 lg:flex-1">
+            <CategoryCard month={month} />
+            <UpcomingCard month={month} />
+          </aside>
         </div>
       </div>
     )
   }
 
   return (
-    <div
-      ref={content}
-      className="relative pb-[calc(env(safe-area-inset-bottom)+4.5rem)]"
-      aria-busy={refreshing}
-    >
+    <div ref={content} className="relative flex min-h-full flex-col" aria-busy={refreshing}>
       <PullIndicator />
 
       <IdentityRow
         name={firstName}
         avatarUrl={avatarUrl}
         onOpenProfile={() => setProfileOpen(true)}
-        onOpenAccounts={() => setAccountsOpen(true)}
-        onOpenSearch={openSearch}
       />
 
       {profileOpen && (
@@ -112,29 +136,25 @@ export function DashboardPage() {
 
       {accountsOpen && <AccountsSheet onClose={() => setAccountsOpen(false)} />}
 
-      {shared && current && (
-        <p className="truncate px-3.5 pb-2 text-[0.6875rem] font-medium tracking-[0.08em] text-muted uppercase">
-          {current.name}
-        </p>
-      )}
+      <MonthChips month={month} onChange={setMonth} />
 
-      <div className="px-3.5">
-        <MonthStack
-          month={month}
-          onMonthChange={setMonth}
-          remainingCents={totalCents - paidCents}
-          paidCents={paidCents}
-          totalCents={totalCents}
-          incomeCents={incomeCents}
-        />
+      <div className="px-4">
+        <MonthSummary {...summary} />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 px-3.5 pt-3">
+      <div className="grid grid-cols-2 gap-2 px-4 pt-2">
         <IncomeCard month={month} />
         <SpendingCard month={month} />
       </div>
 
       <MonthList month={month} search={search} />
+
+      <PhoneTabBar
+        hidden={searchOpen}
+        onOpenAccounts={() => setAccountsOpen(true)}
+        onOpenSearch={openSearch}
+        onAdd={editor.openNew}
+      />
 
       <SearchDock
         ref={searchInput}
@@ -174,7 +194,7 @@ function PullIndicator() {
  */
 function DesktopSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <label className="ml-auto flex h-11 w-72 items-center gap-2 rounded-control border border-line bg-surface px-3.5 focus-within:border-muted">
+    <label className="flex h-11 w-64 items-center gap-2 rounded-full border border-line bg-surface px-3.5 focus-within:border-muted">
       <SearchIcon className="size-4 shrink-0 text-muted" strokeWidth={2} aria-hidden="true" />
 
       <input

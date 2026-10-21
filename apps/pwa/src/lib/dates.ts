@@ -53,6 +53,13 @@ export function monthShortLabel(key: string): string {
   return month === 1 ? `${name} ${String(year).slice(2)}` : name
 }
 
+/** "out 26": the month and its year, for a chart whose columns cross years. */
+export function monthTag(key: string): string {
+  const [year, month] = key.split('-').map(Number)
+
+  return `${MONTHS[month - 1].slice(0, 3)} ${String(year).slice(2)}`
+}
+
 export function shiftMonth(key: string, delta: number): string {
   const [year, month] = key.split('-').map(Number)
   const index = year * 12 + (month - 1) + delta
@@ -73,4 +80,29 @@ export function isToday(date: IsoDate): boolean {
 
 export function isFuture(date: IsoDate): boolean {
   return date > todayIso()
+}
+
+const MONTHS_SHORT = MONTHS.map((name) => name.slice(0, 3))
+
+/**
+ * A day as a heading: "Hoje · ter, 20 out", "Ontem · seg, 19 out", or just
+ * "qua, 15 out". The relative word is the one people use; the date stays so the
+ * heading still reads once today has moved on.
+ */
+export function dayHeading(date: IsoDate): string {
+  const { year, month, day } = parts(date)
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
+  const label = `${weekday}, ${day} ${MONTHS_SHORT[month - 1]}`
+
+  const today = parts(todayIso())
+  const offset =
+    (Date.UTC(year, month - 1, day) - Date.UTC(today.year, today.month - 1, today.day)) / 86_400_000
+
+  if (offset === 0) return `Hoje · ${label}`
+
+  if (offset === -1) return `Ontem · ${label}`
+
+  if (offset === 1) return `Amanhã · ${label}`
+
+  return label
 }

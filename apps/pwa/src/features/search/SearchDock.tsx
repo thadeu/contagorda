@@ -11,8 +11,12 @@ interface SearchDockProps {
 }
 
 /**
- * The search bar at the foot of the month view, summoned by the magnifier in
- * the identity row.
+ * The search bar at the foot of the month view, summoned by "Buscar" in the
+ * tab bar — which slides away as this rises in its place, at its size and in
+ * its glass, so the bar reads as having become the field.
+ *
+ * Its foot matches the bar's while the keyboard is down, and closes to a
+ * small gap over the keyboard once it is up.
  *
  * It narrows the list already on screen, letter by letter, and opens nothing:
  * the month is in memory, so there is no request to wait for and no second
@@ -64,8 +68,11 @@ export const SearchDock = forwardRef<HTMLInputElement, SearchDockProps>(function
       <div
         data-open={open}
         aria-hidden={!open}
-        style={{ bottom: keyboard }}
-        className={`search-pop absolute inset-x-0 z-20 px-3.5 pt-3 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1rem))] ${
+        style={{
+          bottom: keyboard,
+          paddingBottom: keyboard > 0 ? '0.5rem' : 'max(0.5rem, calc(env(safe-area-inset-bottom) - 0.75rem))',
+        }}
+        className={`search-pop absolute inset-x-0 z-20 px-4 ${
           open
             ? 'translate-y-0 scale-100 opacity-100'
             : 'pointer-events-none translate-y-[calc(100%+1rem)] scale-95 opacity-0'

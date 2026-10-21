@@ -10,13 +10,14 @@ interface SearchFieldProps {
 }
 
 /**
- * The platform's search field: a solid capsule in the surface colour of the
- * theme — glass let the rows and the dark fade at the foot show through, so
- * it read as dim in light and nearly invisible in dark — with a
- * magnifier leading and a clear button once something is typed. There is no
- * "Cancelar": the bar takes the whole width, and closing the keyboard with the
- * field empty is what puts it away. The capsule is the platform's shape — a
- * search bar at the foot of a screen is one people already know.
+ * The tab bar, turned into a search field: the same capsule at the same size,
+ * with the magnifier leading and a clear button once something is typed, and
+ * beside it a round button in the place of "+" that closes the search — the
+ * way the platform's search tab opens in its own bar.
+ *
+ * Denser glass than the bar's. The bar sits over the list; the field sits
+ * over the list and the keyboard's edge, and at the bar's translucency the
+ * rows behind it competed with what is being typed.
  *
  * `enterKeyHint` turns the keyboard's return key into "Buscar". The search
  * itself has already happened by then; the key only dismisses the keyboard.
@@ -26,8 +27,8 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   ref,
 ) {
   return (
-    <div className="flex items-center gap-2">
-      <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface card-shadow pr-3 pl-4">
+    <div className="flex items-center gap-2.5">
+      <label className="glass-field flex h-16 min-w-0 flex-1 items-center gap-3 rounded-full pr-4 pl-5">
         <SearchIcon className="size-5 shrink-0 text-muted" strokeWidth={2} aria-hidden="true" />
 
         <input
@@ -63,6 +64,15 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           </button>
         )}
       </label>
+
+      <button
+        type="button"
+        onClick={onCancel}
+        aria-label="Fechar busca"
+        className="glass-field grid size-16 shrink-0 place-items-center rounded-full text-ink"
+      >
+        <CloseIcon className="size-6" strokeWidth={2} aria-hidden="true" />
+      </button>
     </div>
   )
 })

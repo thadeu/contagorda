@@ -1,36 +1,33 @@
 import { Money } from '@/ui/Money'
+import { formatBRL } from '@/lib/money'
 import { useTransactions } from '@/features/transactions/hooks'
 import { useStatusFilter } from '@/features/transactions/useStatusFilter'
 
 /**
- * What came in this month, and how much of it has actually landed.
+ * What comes in this month, and what is left once everything has gone out.
  *
- * It sits where the total balance used to. A balance is a bank's answer; here
- * the question is whether the month closes, and for that the two figures that
- * matter are what arrives and what leaves. This is the first of the pair, so it
- * takes the left, where reading starts.
+ * It is also the switch that narrows the list to income: the card shows the
+ * sum, and pressing it shows the rows behind the sum. The border takes the
+ * income green while it is on, so the list below is never filtered without
+ * the screen saying so.
  *
- * The bar underneath is the share already received. Unlike the expense bar it
- * has one colour: income is rarely more than a few lines, and slicing it by
- * category would be a chart of two things.
- *
- * Pressing it narrows the list to income — every line that came in, received
- * or not — and pressing again brings the whole month back. It is a scope, not
- * a status: the card explains a figure, and the list under it shows the lines
- * that figure is made of.
+ * `detailed` is the desktop card, which has the height for the rows
+ * themselves.
  */
-export function IncomeCard({ month }: { month: string }) {
+export function IncomeCard({ month, detailed = false }: { month: string; detailed?: boolean }) {
   const transactions = useTransactions(month)
   const { scope, setScope } = useStatusFilter()
   const active = scope === 'income'
 
-  const rows = (transactions.data ?? []).filter((t) => t.kind === 'income')
+  const all = transactions.data ?? []
+  const rows = all.filter((t) => t.kind === 'income')
   const totalCents = rows.reduce((total, row) => total + row.amount_cents, 0)
-  const receivedCents = rows
-    .filter((row) => row.paid_at !== null)
+  const expenseCents = all
+    .filter((t) => t.kind === 'expense')
     .reduce((total, row) => total + row.amount_cents, 0)
+  const received = rows.filter((row) => row.paid_at !== null)
 
-  const share = totalCents === 0 ? 0 : Math.min(receivedCents / totalCents, 1)
+  const leftoverCents = totalCents - expenseCents
 
   return (
     <button
@@ -38,27 +35,44 @@ export function IncomeCard({ month }: { month: string }) {
       onClick={() => setScope(active ? 'all' : 'income')}
       aria-pressed={active}
       aria-label={active ? 'Mostrar todos os lançamentos' : 'Mostrar só as receitas'}
-      className={`card-shadow h-full w-full rounded-card border bg-surface px-4 py-3.5 text-left transition-colors ${
+      className={`flex h-full w-full flex-col border bg-surface text-left transition-colors ${
         active ? 'border-in' : 'border-line'
-      }`}
+      } ${detailed ? 'gap-3.5 rounded-card p-[1.375rem]' : 'gap-1.5 rounded-[1.375rem] p-3.5'}`}
     >
-      <p className="text-[0.6875rem] font-medium tracking-[0.08em] text-muted uppercase">
-        Receitas
-      </p>
+      <span className={`flex items-center gap-1.5 text-muted ${detailed ? 'text-[0.8125rem]' : 'text-xs'}`}>
+        <span className="size-2 rounded-full bg-in" aria-hidden="true" />
+        Entradas
+      </span>
 
-      <p className="truncate pt-0.5 text-xs text-muted">
-        {rows.length === 0 ? 'Nenhuma entrada' : rows.length === 1 ? '1 entrada' : `${rows.length} entradas`}
-      </p>
+      <Money
+        cents={totalCents}
+        className={`block font-semibold tracking-[-0.02em] ${detailed ? 'text-3xl' : 'text-[1.1875rem]'}`}
+      />
 
-      <Money cents={totalCents} tone="in" className="block pt-1 text-xl font-bold" />
+      {detailed && rows.length > 0 && (
+        <span className="mt-auto flex flex-col gap-2.5">
+          {rows.slice(0, 3).map((row) => (
+            <span key={row.id} className="flex justify-between gap-3 text-[0.8125rem] text-ink">
+              <span className="truncate">{row.description}</span>
+              <Money cents={row.amount_cents} className="shrink-0 font-semibold" />
+            </span>
+          ))}
+        </span>
+      )}
 
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
-        <span className="block h-full rounded-full bg-in" style={{ width: `${share * 100}%` }} />
-      </div>
-
-      <p className="truncate pt-2 text-xs text-muted">
-        {totalCents === 0 ? 'Sem previsão' : `${Math.round(share * 100)}% recebido`}
-      </p>
+      <span className={`truncate text-xs font-medium ${
+          totalCents === 0 ? 'text-muted' : leftoverCents >= 0 || detailed ? 'text-in' : 'text-out'
+        }`}>
+        {totalCents === 0
+          ? 'Nenhuma entrada'
+          : detailed
+            ? received.length === rows.length
+              ? 'Tudo recebido'
+              : `${received.length} de ${rows.length} recebidas`
+            : leftoverCents >= 0
+              ? `Sobra ${formatBRL(leftoverCents)}`
+              : `Faltam ${formatBRL(-leftoverCents)}`}
+      </span>
     </button>
   )
 }

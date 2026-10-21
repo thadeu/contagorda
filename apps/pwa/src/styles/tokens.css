@@ -28,21 +28,27 @@
   /* White, the way the welcome screen is white: the app icon opened up. Cards
      are white too and stand on their shadow; the warm off-white is kept for
      what sits inside a card. */
+  /* Redesign POC: white page and white cards, told apart by their borders,
+     and cobalt as the one colour. */
   --color-canvas: #ffffff;
   --color-surface: #ffffff;
   /* Each transaction row, as a tile inside the grey list card. White here so
      the items read one by one; transparent in the dark theme, where the rows
      sit straight on the card as they always have. */
-  --color-row: #ffffff;
-  --color-sunken: #ebebea;
+  --color-row: transparent;
+  --color-sunken: #ececef;
 
   --color-brand: #0c0f18;
   --color-brand-soft: #1b1d28;
-  --color-accent: #ff5b1f;
+  --color-accent: #2f45e8;
+
+  /* The accent opened up, for a tile or a chosen item that is marked but not
+     filled. */
+  --color-accent-soft: #eceeff;
 
   /* The accent as text on white. The pink that fills a card is too pale to
      read as a word; this is the same pink taken down until it can. */
-  --color-accent-ink: #d9420c;
+  --color-accent-ink: #2238d0;
 
   /* The third colour on the welcome screen's pile of cards, kept for the
      places that need one that is neither the ink nor the accent. */
@@ -56,8 +62,8 @@
      text on top of it, and a pale blue with white text on it is the least
      readable button in the app. So the light theme fills with the same near-navy
      the month card uses, and keeps the bright blue for marking. */
-  --color-fill: #ff5b1f;
-  --color-on-fill: #111111;
+  --color-fill: #2f45e8;
+  --color-on-fill: #ffffff;
 
   /* The month view's sky. Same blue as the accent, opened up and taken down to
      the page so the screen has a horizon rather than a coloured header with an
@@ -87,13 +93,13 @@
      screens are told apart before anything is read, close enough that they are
      obviously the same app. Green and red were not available: they mean income
      and overdue here, and a screen painted in either would say something. */
-  --color-dusk: #d8ebe8;
-  --color-dusk-soft: #edf5f3;
+  --color-dusk: #e6e9fb;
+  --color-dusk-soft: #ffffff;
 
   --color-ink: #111111;
   --color-muted: #6b6966;
   --color-faint: #a3a19d;
-  --color-line: #e5e5e4;
+  --color-line: #e7e7e9;
 
   /* The strong surface that carries white text, whichever theme is on. Light
      mode spends the near-black here; dark mode cannot, because there the page
@@ -108,7 +114,7 @@
      strong object on the screen reads as an object and not as a shade of the
      background. The dark theme keeps its navy; there the page itself is dark
      and a coloured slab would be a band. */
-  --color-inverse: #ff5b1f;
+  --color-inverse: #2f45e8;
 
   /* The surface of anything presented over the app. It is its own token because
      a sheet and a card are not the same thing wearing the same colour: the card
@@ -140,7 +146,7 @@
      the brand orange on the wheel and the two fought wherever they met; a
      green leaning to yellow is its neighbour instead. Darker as well, so it
      holds 5:1 as text on the white page and 4.6:1 on the grey cards. */
-  --color-in: #3f7d20;
+  --color-in: #1e7f45;
   --color-out: #c8382f;
 
   /* The three things a bar can be saying, kept apart from `in` and `out`. Those
@@ -156,15 +162,15 @@
      the stats screen is greyscale, so there is nothing here for them to fight
      with. */
   --color-rise: #e12d20;
-  --color-steady: #4a8a1c;
-  --color-now: #4a8a1c;
+  --color-steady: #2f45e8;
+  --color-now: #2f45e8;
 
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* One scale, three steps. Nothing in the app is square: cards are the widest
      radius, controls sit a step down so they read as inside a card, and
      anything tappable-and-small is a pill. */
-  --radius-card: 1.5rem;
+  --radius-card: 1.75rem;
   --radius-control: 1rem;
   --radius-chip: 0.625rem;
 
@@ -267,6 +273,23 @@
     transition:
       transform 0.2s ease-in,
       opacity 0.16s ease-in !important;
+  }
+
+  /* The tab bar folding to the tab you are on, and opening again. Unlayered
+     timing, like the motion above: the capsule has to be seen to shrink, or
+     the tabs simply vanish. */
+  .glass-morph {
+    transition:
+      width 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+      max-height 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 0.2s ease,
+      visibility 0.32s !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-morph {
+      transition: none !important;
+    }
   }
 
   .slide-away[data-hidden='true'] {
@@ -400,6 +423,49 @@
       transition: none !important;
     }
   }
+}
+
+/*
+ * Frosted glass, after the platform's bars: the page blurred and brightened
+ * through a translucent surface, a lit top edge, and a soft shadow under it.
+ * Drawn from the surface and the ink, so the same rule is milk glass on the
+ * light theme and smoked glass on the dark one.
+ */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 55%, transparent),
+    0 10px 30px -6px rgb(0 0 0 / 0.22);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+
+/* The same glass with the accent in it, for the one action beside the bar. */
+@utility glass-tint {
+  background-color: color-mix(in srgb, var(--color-fill) 88%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 10px 30px -6px color-mix(in srgb, var(--color-fill) 55%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+
+/* The search field that takes the bar's place: the same glass, thicker. */
+@utility glass-field {
+  background-color: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 55%, transparent),
+    0 10px 30px -6px rgb(0 0 0 / 0.22);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+
+/* The lens under the chosen tab: a denser pane of the same glass. */
+@utility glass-lens {
+  background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
 }
 
 @utility card-shadow {
@@ -684,30 +750,32 @@ html[data-overlay-open='true'] .slide-away {
  * app reads as a coloured band, so they become a suggestion of one.
  */
 html[data-theme='dark'] {
-  /* POC: the ContaGorda brand's black and orange (design/ContaGorda Manual de
-     Marca). Neutral blacks instead of the old blue-tinted navy, stepped the
-     same way — page, card, control — and the brand cream as the ink. */
-  --color-canvas: #0e0e0e;
-  --color-surface: #181818;
-  --color-sunken: #232323;
-  --color-inverse: #262626;
+  /* Redesign POC: near-blacks with a hair of blue in them, a cool white ink,
+     and the cobalt lifted a step so it holds as a mark on a dark page. The
+     coloured card keeps the light theme's cobalt: white text on it reads the
+     same in both. */
+  --color-canvas: #0b0c10;
+  --color-surface: #15161c;
+  --color-sunken: #20222a;
+  --color-inverse: #2f45e8;
 
   /* Deeper than the cards, not lighter. Dark themes usually raise a surface by
      lightening it, and here that made the sheet land on exactly the colour of
      the dashboard cards — tested on a phone, and read as one confusing plane.
      Going down separates them, and the darker scrim does the lifting instead. */
-  --color-overlay: #121212;
-  --color-deep: #080808;
+  --color-overlay: #101117;
+  --color-deep: #08090c;
 
-  --color-ink: #f4f0ea;
-  --color-muted: #9a938b;
-  --color-faint: #67615b;
-  --color-line: #2a2a2a;
+  --color-ink: #f2f3f7;
+  --color-muted: #9497a3;
+  --color-faint: #5f626d;
+  --color-line: #262833;
 
   /* The brand orange marks and fills. As text on black it takes the lighter
      hover orange from the manual, which holds its contrast at small sizes. */
-  --color-accent: #ff5b1f;
-  --color-accent-ink: #ff7443;
+  --color-accent: #5b6cff;
+  --color-accent-soft: #1a1f4a;
+  --color-accent-ink: #8f9bff;
 
   /* Both have to hold against near-black rather than against paper: the green
      in particular is unreadable at the light theme's depth once it is a bar
@@ -715,22 +783,22 @@ html[data-theme='dark'] {
   /* Held at their own values: the light theme's income green moved to sit
      beside the orange, and the dark theme keeps what it had until it is
      looked at on its own. */
-  --color-in: #128a5a;
+  --color-in: #2fbf71;
   --color-row: transparent;
-  --color-rise: #ff4a3d;
-  --color-steady: #2f95ff;
-  --color-now: #00d183;
+  --color-rise: #ff5a4e;
+  --color-steady: #5b6cff;
+  --color-now: #5b6cff;
 
   /* The dark theme has the opposite problem and the original answer: a page this
      dark needs the fill to be the bright thing, and near-black on near-black is
      the button that went missing before. Black on orange, as on the landing. */
   --color-fill: var(--color-accent);
-  --color-on-fill: #111111;
+  --color-on-fill: #ffffff;
 
   /* A faint warm glow at the top instead of the navy sky: the orange, taken
      almost all the way down to the page. */
-  --color-sky: #22160f;
-  --color-sky-soft: #15110e;
+  --color-sky: #10142e;
+  --color-sky-soft: #0c0e18;
 
   /* Flat in the dark theme: both stops are the page, so the layer is there and
      shows nothing. The stats screen wants the docked panel to be what rises, and
@@ -738,8 +806,8 @@ html[data-theme='dark'] {
      enough for the panel to be the brightest thing on it. */
   --canvas-deep-top: var(--color-deep);
   --canvas-deep-mid: var(--color-deep);
-  --color-dusk: #1c1a18;
-  --color-dusk-soft: #131211;
+  --color-dusk: #12162b;
+  --color-dusk-soft: #0d0e14;
 
   color-scheme: dark;
 }
@@ -760,7 +828,7 @@ html[data-theme='dark'] {
  */
 html[data-theme='dark'],
 html[data-theme='dark'] body {
-  background-color: #0e0e0e;
+  background-color: #0b0c10;
 }
 
 /*

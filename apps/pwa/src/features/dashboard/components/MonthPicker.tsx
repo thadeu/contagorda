@@ -4,11 +4,23 @@ import { useMonthsWithData } from '@/features/transactions/hooks'
 import { buildMonthOptions } from '@/features/dashboard/monthOptions'
 import { useMonthCloner } from '@/features/monthClone/monthCloneContext'
 import { BottomSheet } from '@/ui/BottomSheet'
-import { ChevronDownIcon, CopyIcon } from '@/ui/icons'
+import { CalendarIcon, ChevronDownIcon, CopyIcon } from '@/ui/icons'
+
+const TRIGGER = {
+  hero: 'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/16 pr-2.5 pl-3.5 text-sm font-medium text-white first-letter:uppercase',
+  page: 'inline-flex min-h-11 items-center gap-2 text-[1.75rem] font-semibold tracking-[-0.025em] text-ink first-letter:uppercase',
+  chip: 'grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted',
+  pill: 'inline-flex h-11 min-w-0 items-center gap-2 rounded-full border-2 border-accent/50 bg-accent-soft px-4 text-[0.9375rem] font-semibold text-accent-ink first-letter:uppercase',
+}
 
 interface MonthPickerProps {
   month: string
   onChange: (month: string) => void
+  /**
+   * White on the coloured card, the page's title on the desktop, or a round
+   * chip at the end of the month row.
+   */
+  tone?: 'hero' | 'page' | 'chip' | 'pill'
 }
 
 /**
@@ -19,7 +31,7 @@ interface MonthPickerProps {
  * on and opens the whole range at once, grouped by year — which is how someone
  * looking for "March last year" actually navigates.
  */
-export function MonthPicker({ month, onChange }: MonthPickerProps) {
+export function MonthPicker({ month, onChange, tone = 'hero' }: MonthPickerProps) {
   const [open, setOpen] = useState(false)
   const withData = useMonthsWithData()
   const cloner = useMonthCloner()
@@ -45,10 +57,17 @@ export function MonthPicker({ month, onChange }: MonthPickerProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/12 pr-2.5 pl-3.5 text-sm font-medium text-white first-letter:uppercase"
+        aria-label={tone === 'chip' ? 'Escolher outro mês' : undefined}
+        className={TRIGGER[tone]}
       >
-        {monthLabel(month)}
-        <ChevronDownIcon className="size-4 opacity-70" />
+        {tone === 'chip' ? (
+          <CalendarIcon className="size-4" strokeWidth={2} />
+        ) : (
+          <>
+            {monthLabel(month)}
+            <ChevronDownIcon className={tone === 'page' ? 'size-5 text-muted' : 'size-4 opacity-70'} />
+          </>
+        )}
       </button>
 
       {open && (
@@ -76,7 +95,7 @@ export function MonthPicker({ month, onChange }: MonthPickerProps) {
                         aria-current={option === month}
                         className={`flex min-h-12 min-w-0 flex-1 items-center justify-between rounded-control px-4 text-left text-[0.9375rem] first-letter:uppercase ${
                           option === month
-                            ? 'bg-brand font-semibold text-white'
+                            ? 'bg-accent font-semibold text-white'
                             : 'bg-sunken text-ink'
                         }`}
                       >

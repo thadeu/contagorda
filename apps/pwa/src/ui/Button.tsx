@@ -13,7 +13,7 @@ import type { ButtonHTMLAttributes } from 'react'
 type Variant = 'primary' | 'ghost' | 'danger'
 
 const STYLES: Record<Variant, string> = {
-  primary: 'bg-ink text-canvas ',
+  primary: 'bg-fill text-on-fill ',
   ghost: 'bg-surface text-ink card-shadow ',
   danger: 'bg-out/10 text-out ',
 }

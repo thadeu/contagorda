@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { monthLabel, monthShortLabel, monthKey, todayIso } from '@/lib/dates'
+import { monthLabel, monthTag, monthKey, todayIso } from '@/lib/dates'
 import { compactBRL, formatBRL } from '@/lib/money'
 import { tick } from '@/lib/haptics'
 import { ceiling, read, type Reading, type Trend } from '@/features/stats/trend'
@@ -69,8 +69,9 @@ interface MonthBarsProps {
  * `money.test.ts` rather than eyeballed, because the amount that breaks it is
  * one nobody has entered yet.
  *
- * Colour on a bar says which way the month went, never which month is chosen.
- * That separation is what lets both be true at once: the centre says what the
+ * Colour on a bar says which way the month went, never which month is chosen;
+ * the chosen one is told by strength instead — full, where the others are
+ * faded to a third. That separation is what lets both be true at once: the centre says what the
  * list below is showing, and the fill says whether a month cost more than the
  * one before it. Had selection stayed on the fill, moving through the months
  * would have overwritten the one thing the chart is here to say.
@@ -96,12 +97,11 @@ interface MonthBarsProps {
  * its own transition, which is what makes the ones that barely moved legible as
  * barely having moved.
  *
- * The top of a bar is eased, not domed. A full round on something this narrow
- * turns the last few pixels into a semicircle, and a semicircle is a shape
- * rather than a measurement — two months that differ by a hair read as
- * identical because the difference is all inside the curve. Four pixels is the
- * app's habit of nothing being square, applied at the size of a bar rather than
- * at the size of a card.
+ * The top of a bar is eased, not domed. A full round turns the last few pixels
+ * into a semicircle, and a semicircle is a shape rather than a measurement —
+ * two months that differ by a hair read as identical because the difference
+ * is all inside the curve. The bars are wide now, two thirds of their column,
+ * so the ease is eight pixels: the same proportion the thin bars had at four.
  *
  * A month with nothing spent draws no bar at all. It used to draw a sliver, so
  * that something was there; with an axis under it, that sliver claims a small
@@ -350,33 +350,33 @@ export function MonthBars({ totals, selected, onSelect }: MonthBarsProps) {
               onClick={() => onSelect(reading.month)}
               aria-pressed={reading.month === selected}
               aria-label={label(reading)}
-              className={`flex w-[20vw] max-w-24 shrink-0 snap-center snap-always flex-col items-center gap-1.5 rounded-2xl px-1 pt-2 ${
-                chosen ? 'bg-ink/[0.06]' : ''
-              }`}
+              className="flex w-[20vw] max-w-24 shrink-0 snap-center snap-always flex-col items-center gap-2 pt-2"
             >
               <span
-                className={`tnum text-[0.625rem] font-semibold whitespace-nowrap ${
+                className={`tnum text-[0.6875rem] font-semibold whitespace-nowrap ${
                   chosen ? 'text-ink' : 'text-faint'
                 }`}
               >
                 {compactBRL(reading.cents)}
               </span>
 
-              <span className="flex h-28 w-full items-end justify-center border-b border-line">
+              <span className="flex h-36 w-full items-end justify-center border-b border-line">
                 {reading.cents > 0 && (
                   <span
                     style={{ height: `${Math.max(share * 100, 4)}%` }}
-                    className={`bar-grow w-3.5 rounded-t-[0.25rem] ${FILL[reading.trend]}`}
+                    className={`bar-grow w-[64%] max-w-12 rounded-t-[0.5rem] ${FILL[reading.trend]} ${
+                      chosen ? '' : 'opacity-35'
+                    }`}
                   />
                 )}
               </span>
 
               <span
-                className={`pb-2 text-[0.625rem] font-medium tracking-wide uppercase ${
-                  chosen ? 'text-accent' : 'text-faint'
+                className={`pb-2 text-[0.6875rem] font-semibold tracking-wide uppercase ${
+                  chosen ? 'text-ink' : 'text-faint'
                 }`}
               >
-                {monthShortLabel(reading.month)}
+                {monthTag(reading.month)}
               </span>
             </button>
           )

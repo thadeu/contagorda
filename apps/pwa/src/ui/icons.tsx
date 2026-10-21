@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
 import {
+  CalendarDays,
+  ChartNoAxesColumn,
   Check,
   Copy,
   ChevronDown,
@@ -53,6 +55,8 @@ function tuned(Icon: AppIcon): AppIcon {
 }
 
 export const HomeIcon = tuned(Home)
+export const CalendarIcon = tuned(CalendarDays)
+export const ChartIcon = tuned(ChartNoAxesColumn)
 export const WalletIcon = tuned(Wallet)
 export const PlusIcon = tuned(Plus)
 export const CheckIcon = tuned(Check)

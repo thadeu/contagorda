@@ -1,5 +1,5 @@
 import { Avatar } from '@/ui/Avatar'
-import { ChevronRightIcon, SearchIcon, BellIcon, WalletIcon } from '@/ui/icons'
+import { SearchIcon, WalletIcon } from '@/ui/icons'
 import { useActiveLedger } from '@/app/ledger/activeLedgerContext'
 import { spaceKind, spaceName } from '../space'
 
@@ -7,8 +7,10 @@ interface IdentityRowProps {
   name: string
   avatarUrl: string | null
   onOpenProfile: () => void
-  onOpenAccounts: () => void
-  onOpenSearch: () => void
+  /** Only where accounts is not already in the tab bar. */
+  onOpenAccounts?: () => void
+  /** Only where search is not already in the tab bar. */
+  onOpenSearch?: () => void
 }
 
 /**
@@ -29,15 +31,13 @@ interface IdentityRowProps {
  * So the row names the space and says which kind it is. The avatar stays: this
  * is still the way into the profile, and a face is what people reach for.
  *
- * The ring around the avatar is the one warm thing on a near-black screen, and
- * it borrows the colours of the cards below so the two read as one palette
- * rather than two decisions. The gap inside it is the page colour, not a
- * shrunken photo — a gradient touching the image directly reads as a coloured
- * fringe on the face.
+ * The greeting is back, small, above the space: it is warm on the first
+ * visit and costs one line, while the space keeps the weight because it
+ * decides where the money goes.
  *
- * The magnifier summons the search bar at the foot of the screen. The bell
- * does nothing yet, so it stays dimmed rather than be mistaken for a working
- * feature.
+ * Search and accounts live in the tab bar on the month view, as the platform
+ * now puts them; the buttons here are for a screen without one.
+
  */
 export function IdentityRow({
   name,
@@ -49,54 +49,49 @@ export function IdentityRow({
   const { current } = useActiveLedger()
 
   return (
-    <header className="flex items-center justify-between gap-3 px-3.5 pt-[calc(env(safe-area-inset-top)+0.1rem)] pb-4">
+    <header className="flex items-center gap-3 px-4 pt-[max(0.5rem,calc(env(safe-area-inset-top)-0.625rem))] pb-1">
       <button
         type="button"
         onClick={onOpenProfile}
-        className="card-shadow flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pr-3 pl-1.5"
+        className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
-        <span className="rounded-full bg-gradient-to-br from-[#f0475f] via-[#b06cf5] to-[#4fb0f7] p-[2px]">
-          <span className="block rounded-full bg-surface p-[2px]">
-            <Avatar name={name} url={avatarUrl} />
+        <Avatar name={name} url={avatarUrl} />
+
+        <span className="min-w-0">
+          <span className="block truncate text-xs text-muted">Olá, {name || 'você'}</span>
+
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-[1.0625rem] font-semibold tracking-[-0.01em] text-ink">
+              {spaceName(current) || name || 'Você'}
+            </span>
+            <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[0.6875rem] font-medium text-accent-ink">
+              {spaceKind(current)}
+            </span>
           </span>
         </span>
-
-        <span className="min-w-0 text-left">
-          <span className="block truncate text-[0.9375rem] font-semibold text-ink">
-            {spaceName(current) || name || 'Você'}
-          </span>
-          <span className="block truncate text-xs text-muted">{spaceKind(current)}</span>
-        </span>
-
-        <ChevronRightIcon className="size-4 shrink-0 text-muted" />
       </button>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      {onOpenSearch && (
         <button
           type="button"
           onClick={onOpenSearch}
           aria-label="Buscar lançamentos"
-          className="card-shadow grid size-10 place-items-center rounded-2xl border border-line bg-surface text-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink"
         >
-          <SearchIcon className="size-[1.125rem]" />
+          <SearchIcon className="size-5" />
         </button>
+      )}
 
-        <span
-          aria-hidden="true"
-          className="grid size-10 place-items-center rounded-2xl border border-line bg-surface text-faint opacity-50"
-        >
-          <BellIcon className="size-[1.125rem]" />
-        </span>
-
+      {onOpenAccounts && (
         <button
           type="button"
           onClick={onOpenAccounts}
           aria-label="Contas"
-          className="card-shadow grid size-10 place-items-center rounded-2xl border border-line bg-surface text-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink"
         >
-          <WalletIcon className="size-[1.125rem]" />
+          <WalletIcon className="size-5" />
         </button>
-      </div>
+      )}
     </header>
   )
 }

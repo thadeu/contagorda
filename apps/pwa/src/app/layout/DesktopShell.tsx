@@ -98,7 +98,7 @@ export function DesktopShell({ onPanelHost }: DesktopShellProps) {
 
       <div className="app-surface app-surface-flat relative flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
         <main className="app-scroll flex-1 overflow-y-auto">
-          <div className="max-w-[1100px]">
+          <div className="max-w-[1240px]">
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>

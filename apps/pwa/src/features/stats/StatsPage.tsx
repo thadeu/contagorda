@@ -8,7 +8,7 @@ import { Spinner } from '@/ui/Spinner'
 import { ChevronLeftIcon, ChevronRightIcon, TargetIcon } from '@/ui/icons'
 import { useMonth } from '@/app/useMonth'
 import { useDocumentCanvas } from '@/ui/useDocumentCanvas'
-import { monthKey, monthLabel, shiftMonth, todayIso } from '@/lib/dates'
+import { monthKey, shiftMonth, todayIso } from '@/lib/dates'
 import { useCategories } from '@/features/accounts/hooks'
 import {
   useDeleteTransaction,
@@ -20,6 +20,7 @@ import { groupByDay } from '@/features/transactions/groupByDay'
 import { DayGroupSection } from '@/features/transactions/components/DayGroupSection'
 import { TransactionSheet } from '@/features/transactions/components/TransactionSheet'
 import { MonthBars } from './components/MonthBars'
+import { MonthPicker } from '@/features/dashboard/components/MonthPicker'
 import { MonthDifference } from './components/MonthDifference'
 import { difference, read } from './trend'
 import { ALL, CategoryFilter, UNCATEGORISED } from './components/CategoryFilter'
@@ -134,70 +135,95 @@ export function StatsPage() {
   const oldest = bars[0]?.month ?? month
   const newest = bars[bars.length - 1]?.month ?? monthKey(todayIso())
 
+  const paidCents = shown.filter((row) => row.paid_at !== null).reduce((total, row) => total + row.amount_cents, 0)
+  const isCurrent = month === monthKey(todayIso())
+
   const heading = (
-    <>
-      <div className="flex items-center justify-between gap-3 px-3.5 pb-2">
-        <p className="truncate text-[0.9375rem] font-semibold tracking-wide text-ink uppercase">
-          {monthLabel(month)}
-        </p>
+    <div className="flex items-center gap-2 px-3.5 pb-3">
+      <MonthPicker month={month} onChange={setMonth} tone="pill" />
 
-        <div className="flex shrink-0 gap-1.5">
-          <NavButton
-            solid
-            icon={ChevronLeftIcon}
-            label="Mês anterior"
-            disabled={month <= oldest}
-            onClick={() => setMonth(shiftMonth(month, -1))}
-          />
+      <div className="ml-auto flex shrink-0 gap-1.5">
+        <NavButton
+          solid
+          icon={ChevronLeftIcon}
+          label="Mês anterior"
+          disabled={month <= oldest}
+          onClick={() => setMonth(shiftMonth(month, -1))}
+        />
 
-          {/* Between the two steps, because it is the third way to move along
-              the same line — and the only one that does not depend on where
-              you already are. Six months out, going back costs six taps or a
-              scroll through the chart to find the month you started on. */}
-          <NavButton
-            solid
-            icon={TargetIcon}
-            label="Ir para o mês atual"
-            disabled={month === monthKey(todayIso())}
-            onClick={() => setMonth(monthKey(todayIso()))}
-          />
+        {/* Between the two steps, because it is the third way to move along
+            the same line — and the only one that does not depend on where
+            you already are. Six months out, going back costs six taps or a
+            scroll through the chart to find the month you started on. */}
+        <NavButton
+          solid
+          icon={TargetIcon}
+          label="Ir para o mês atual"
+          disabled={isCurrent}
+          onClick={() => setMonth(monthKey(todayIso()))}
+        />
 
-          <NavButton
-            solid
-            icon={ChevronRightIcon}
-            label="Próximo mês"
-            disabled={month >= newest}
-            onClick={() => setMonth(shiftMonth(month, 1))}
-          />
-        </div>
+        <NavButton
+          solid
+          icon={ChevronRightIcon}
+          label="Próximo mês"
+          disabled={month >= newest}
+          onClick={() => setMonth(shiftMonth(month, 1))}
+        />
       </div>
+    </div>
+  )
 
-      {/* The figure keeps the month it had until the new one arrives, and
-          the spinner is what stops that from being a lie. A blank here, or a
-          zero, would both be worse: R$ 0,00 is a real answer — a month with
-          nothing spent — and the app would be stating it with a straight
-          face on the way to something else. */}
-      <p className="flex items-center gap-2.5 px-3.5 pb-4 text-[2rem] leading-tight font-bold text-ink">
+  /*
+   * The figure under the chart, as a statement reads under its graph: what the
+   * month cost, then how much of it has gone and how much is still to go.
+   *
+   * It keeps the month it had until the new one arrives, and the spinner is
+   * what stops that from being a lie. A blank here, or a zero, would both be
+   * worse: R$ 0,00 is a real answer — a month with nothing spent — and the app
+   * would be stating it with a straight face on the way to something else.
+   */
+  const summary = (
+    <div className="touch-none px-4 pb-4">
+      <p className="text-[0.9375rem] font-semibold text-accent-ink">
+        {isCurrent ? 'Gasto até agora' : 'Gasto no mês'}
+      </p>
+
+      <p className="flex items-center gap-2.5 pt-1 text-[2.5rem] leading-tight font-semibold tracking-[-0.03em] text-ink">
         {transactions.data ? <Money cents={totalCents} /> : <span className="opacity-0">—</span>}
 
         {busy && <Spinner />}
       </p>
-    </>
+
+      {transactions.data && totalCents > 0 && (
+        <p className="tnum flex flex-wrap gap-x-4 gap-y-1 pt-1.5 text-sm text-muted">
+          <span>
+            <span className="font-semibold text-ink">Pago</span> · <Money cents={paidCents} tone="muted" />
+          </span>
+          <span>
+            <span className="font-semibold text-ink">A pagar</span> ·{' '}
+            <Money cents={totalCents - paidCents} tone="muted" />
+          </span>
+        </p>
+      )}
+
+      {gap && (
+        <div className="-mx-4 pt-3">
+          <MonthDifference gap={gap} />
+        </div>
+      )}
+    </div>
   )
 
   const chart = (
     <>
       {/* The one horizontal gesture on the screen, and the only place a finger
           moves anything other than the sheet. */}
-      <div className="pb-3">
+      <div className="pb-4">
         <MonthBars totals={bars} selected={month} onSelect={setMonth} />
       </div>
 
-      {gap && (
-        <div className="touch-none pb-4">
-          <MonthDifference gap={gap} />
-        </div>
-      )}
+      {summary}
     </>
   )
 

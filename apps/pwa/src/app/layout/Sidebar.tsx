@@ -135,7 +135,7 @@ export function Sidebar({ collapsed, onToggle, onOpenProfile, onOpenAccounts }: 
   )
 }
 
-const ITEM = 'flex h-9 items-center gap-2.5 rounded-chip text-sm font-medium transition-colors'
+const ITEM = 'flex h-10 items-center gap-2.5 rounded-control text-sm font-medium transition-colors'
 
 interface ItemProps {
   icon: AppIcon
@@ -164,7 +164,7 @@ function SidebarLink({
       title={collapsed ? `${children} (${shortcut})` : undefined}
       className={({ isActive }) =>
         `${itemLayout(collapsed)} ${
-          isActive ? 'bg-sunken text-ink' : 'text-muted hover:bg-sunken/60 hover:text-ink'
+          isActive ? 'bg-accent-soft font-semibold text-accent-ink' : 'text-muted hover:bg-sunken/60 hover:text-ink'
         }`
       }
     >

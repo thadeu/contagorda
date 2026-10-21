@@ -8,8 +8,8 @@ interface StatusToggleProps {
 }
 
 const OPTIONS: { value: Status; label: string; icon: AppIcon; active: string }[] = [
-  { value: 'pending', label: 'A pagar', icon: PendingIcon, active: 'bg-surface text-ink shadow-sm' },
-  { value: 'paid', label: 'Pagos', icon: PaidIcon, active: 'bg-in text-white shadow-sm' },
+  { value: 'pending', label: 'A pagar', icon: PendingIcon, active: 'bg-ink text-canvas' },
+  { value: 'paid', label: 'Pagos', icon: PaidIcon, active: 'bg-ink text-canvas' },
 ]
 
 /**
@@ -23,7 +23,7 @@ const OPTIONS: { value: Status; label: string; icon: AppIcon; active: string }[]
  */
 export function StatusToggle({ status, onChange }: StatusToggleProps) {
   return (
-    <div role="group" aria-label="Situação" className="flex h-10 shrink-0 rounded-2xl bg-sunken p-1">
+    <div role="group" aria-label="Situação" className="flex h-9 shrink-0 rounded-full bg-sunken p-[3px]">
       {OPTIONS.map(({ value, label, icon: Icon, active: activeClass }) => {
         const active = value === status
 
@@ -34,11 +34,12 @@ export function StatusToggle({ status, onChange }: StatusToggleProps) {
             aria-label={label}
             aria-pressed={active}
             onClick={() => onChange(value)}
-            className={`grid w-9 place-items-center rounded-xl transition-colors ${
-              active ? activeClass : 'text-faint'
+            className={`flex items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-medium transition-colors ${
+              active ? activeClass : 'text-muted'
             }`}
           >
-            <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
+            <Icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            {label}
           </button>
         )
       })}

@@ -67,8 +67,8 @@ function Chip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`min-h-10 shrink-0 rounded-2xl px-4 text-sm font-medium whitespace-nowrap ${
-        active ? 'bg-fill text-on-fill' : 'bg-sunken text-ink'
+      className={`min-h-10 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap ${
+        active ? 'bg-fill text-on-fill' : 'text-ink'
       }`}
     >
       {children}

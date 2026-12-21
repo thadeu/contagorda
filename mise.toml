@@ -1,0 +1,4 @@
+[tools]
+# apps/native: Tauri needs a newer Rust than the global one, and Xcode reads this file too
+# (its build script runs the mise shims).
+rust = { version = "1.92", targets = "aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios" }

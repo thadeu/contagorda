@@ -56,7 +56,7 @@
 
 	# Icons change rarely but do change, and iOS keeps the touch icon it saw
 	# first. A day plus a version in the URL lets a new one through.
-	@icons path /icons/* /favicon.svg
+	@icons path /icons/* /favicon.ico /favicon.svg
 	header @icons Cache-Control "public, max-age=86400"
 
 	encode gzip zstd

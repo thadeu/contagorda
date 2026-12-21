@@ -10,6 +10,14 @@
     "test": "pnpm -r --if-present test",
     "dev:lp": "pnpm --filter @contagorda/lp dev",
     "build:lp": "pnpm --filter @contagorda/lp build",
-    "deploy:lp": "pnpm --filter @contagorda/lp deploy:prod"
+    "deploy:lp": "pnpm --filter @contagorda/lp deploy:prod",
+    "ios:dev": "make ios:dev",
+    "ios:prod": "make ios:prod",
+    "ios:build": "make ios:build",
+    "ios:release": "make ios:release",
+    "ios:upload": "make ios:upload",
+    "ios:open": "make ios:open",
+    "ios:init": "make ios:init",
+    "ios:icon": "make ios:icon"
   }
 }

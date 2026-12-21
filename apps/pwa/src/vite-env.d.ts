@@ -8,6 +8,11 @@ interface ImportMetaEnv {
    * this skips that lookup.
    */
   readonly VITE_CLOWK_SUBDOMAIN_URL?: string
+  /**
+   * Optional. Where the PWA lives, for the links the native app shares.
+   * Without it, the production address.
+   */
+  readonly VITE_APP_URL?: string
   /** `"true"` runs the app on fixtures instead of the API. Optional. */
   readonly VITE_USE_MOCK?: string
 }

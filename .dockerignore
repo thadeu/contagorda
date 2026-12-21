@@ -30,3 +30,8 @@
 **/*.log
 .overmind.sock
 **/*.dump
+
+# The native app. No image has it, and its Rust build folder alone is some
+# gigabytes that would go to the server with each deploy of the PWA.
+apps/native
+**/*.p8

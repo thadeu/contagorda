@@ -15,9 +15,13 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     # with the network and so cannot be listed. Private ranges only, and only
     # here: in production the list above is the whole story.
     if Rails.env.development?
+      listed += %w[tauri://localhost http://tauri.localhost]
       listed += [ %r{\Ahttp://(127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+):\d+\z} ]
     end
 
+    # The native app (apps/native) serves its screens from inside the bundle: its origin is
+    # `tauri://localhost` on iOS and `http://tauri.localhost` on Android. In production,
+    # add them to CORS_ORIGINS.
     origins(*listed)
 
     resource "*",

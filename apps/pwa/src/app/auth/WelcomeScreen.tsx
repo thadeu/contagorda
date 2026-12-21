@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { WelcomeFrame } from './WelcomeFrame'
-import { redirectToSignIn, redirectToSignUp } from './signIn'
+import { WelcomeFrame } from '@/app/auth/WelcomeFrame'
+import { redirectToSignIn, redirectToSignUp } from '@/app/auth/signIn'
 
 /**
  * The way in.
@@ -14,18 +14,41 @@ import { redirectToSignIn, redirectToSignUp } from './signIn'
 export function WelcomeScreen() {
   const [going, setGoing] = useState<'in' | 'up' | null>(null)
 
-  function leave(where: 'in' | 'up') {
+  const [failed, setFailed] = useState(false)
+
+  /**
+   * The buttons stay off while the page leaves. They come back when it does
+   * not: the native sheet was closed, or the sign-in broke on the way.
+   */
+  async function leave(where: 'in' | 'up') {
     setGoing(where)
-    void (where === 'in' ? redirectToSignIn() : redirectToSignUp())
+    setFailed(false)
+
+    try {
+      const result = await (where === 'in' ? redirectToSignIn() : redirectToSignUp())
+
+      if (result === 'closed') setGoing(null)
+    } catch (error) {
+      console.error('[auth] sign-in failed', error)
+
+      setFailed(true)
+      setGoing(null)
+    }
   }
 
   return (
     <WelcomeFrame
       actions={
         <>
+          {failed && (
+            <p role="alert" className="text-center text-[0.8125rem] text-[#d4526d]">
+              Não deu para entrar. Tente de novo.
+            </p>
+          )}
+
           <button
             type="button"
-            onClick={() => leave('up')}
+            onClick={() => void leave('up')}
             disabled={going !== null}
             className="min-h-12 rounded-full bg-brand text-[0.9375rem] font-semibold text-white disabled:opacity-60"
           >
@@ -34,7 +57,7 @@ export function WelcomeScreen() {
 
           <button
             type="button"
-            onClick={() => leave('in')}
+            onClick={() => void leave('in')}
             disabled={going !== null}
             className="min-h-11 rounded-full text-[0.9375rem] font-semibold text-[#d4526d] disabled:opacity-60"
           >

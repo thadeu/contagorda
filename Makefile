@@ -23,6 +23,16 @@ help:
 	@echo "dev:   up up-with-logs down logs tunnel"
 	@echo "all:   setup test test-turbo lint typecheck check"
 	@echo "one:   test-<app>  lint-<app>  typecheck-<app>  setup-<app>"
+	@echo
+	@echo "iOS (apps/native, Tauri):"
+	@echo "  make ios:dev        pick a phone or a simulator, hot reload, the API of this computer"
+	@echo "  make ios:prod       the same, with the API and the sign-in of production"
+	@echo "  make ios:build      a release build on a phone (works with no computer)"
+	@echo "  make ios:release    build for the App Store, then ask to send it (YES=1: no question)"
+	@echo "  make ios:upload     send the last build to App Store Connect (TestFlight)"
+	@echo "  make ios:open       open the Xcode project"
+	@echo "  make ios:icon       make the app icons again from the one of the PWA"
+	@echo "  make ios:init       make the Xcode project again from tauri.conf.json"
 
 ## ─────────────────────────── device testing ───────────────────────────
 #
@@ -42,6 +52,16 @@ tunnel:
 	@command -v cloudflared >/dev/null || { echo "cloudflared não encontrado — brew install cloudflared"; exit 1; }
 	@echo "-----> https para o PWA em :5173 (reinstale o app no iPhone com a URL nova)"
 	@cloudflared tunnel --url http://localhost:5173
+
+## ─────────────────────────── iOS ───────────────────────────
+#
+# The native app lives in apps/native and owns these targets: this file only
+# forwards them, so `make ios:dev` works from the root and from apps/native.
+
+IOS_TARGETS := ios\:dev ios\:prod ios\:build ios\:release ios\:upload ios\:open ios\:icon ios\:init
+
+$(IOS_TARGETS):
+	@$(MAKE) --no-print-directory -C apps/native $@ ARGS="$(ARGS)" YES="$(YES)"
 
 ## ─────────────────────────── dev stack ───────────────────────────
 #

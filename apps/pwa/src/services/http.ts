@@ -14,7 +14,20 @@ import { uuid } from '@/lib/uuid'
  * reaches the API on that same machine — a fixed 127.0.0.1 would be the phone
  * itself.
  */
-const API_URL = import.meta.env.VITE_API_URL || `${location.protocol}//${location.hostname}:3000`
+const API_URL = import.meta.env.VITE_API_URL || fallbackApiUrl()
+
+/**
+ * The native app (apps/native) serves the screens from `tauri://localhost` (on
+ * Android, `http://tauri.localhost`), an address with no API behind it: there the fallback is this machine, which is
+ * where the API answers for the iOS simulator. A release build sets VITE_API_URL.
+ */
+function fallbackApiUrl(): string {
+  if (location.protocol === 'tauri:' || location.hostname === 'tauri.localhost') {
+    return 'http://localhost:3000'
+  }
+
+  return `${location.protocol}//${location.hostname}:3000`
+}
 
 export class ApiError extends Error {
   readonly status: number

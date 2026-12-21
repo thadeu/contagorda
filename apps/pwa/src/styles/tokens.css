@@ -186,6 +186,20 @@
      1 once it has been scrolled. Read by `.list-widening`. */
   --list-expand: 0;
   --h-status-bar: env(safe-area-inset-top, 22px);
+
+  /* How far a phone header climbs back towards the status bar. Tuned on the
+     installed PWA, where the spacer in index.html is above it. */
+  --header-lift: 1rem;
+}
+
+/* native app: what the installed PWA needs and a Tauri web view does not.
+ *
+ * The web view is exactly the screen. The spacer that hides the PWA's band
+ * would only push the foot of every page off the screen by one inset, and with
+ * no spacer above it a lifted header would go under the clock. */
+html[data-native] {
+  --h-status-bar: 0px;
+  --header-lift: 0px;
 }
 
 @layer base {
@@ -911,6 +925,25 @@ html[data-theme='dark'] body {
   background-image: linear-gradient(to top, var(--edge-color), transparent);
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
+}
+
+/* native app: rows leave under the clock.
+ *
+ * iOS has an effect of its own for this, and the shell turns it off
+ * (apps/native, ios_window): it picks its own colour, and in the light theme it
+ * came out as a dark band. This one is the colour of the page in both themes.
+ *
+ * It arrives as the canvas colour goes, so at the top of the page, where nothing
+ * is under the clock yet, there is nothing over the gradient. */
+html[data-native] .app-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  height: calc(env(safe-area-inset-top) + 1rem);
+  pointer-events: none;
+  opacity: calc(1 - var(--canvas-fade));
+  background-image: linear-gradient(to bottom, var(--color-canvas) 55%, transparent);
 }
 
 /* Anything presented over the app: it fades into the panel's own surface, not

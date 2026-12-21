@@ -1,0 +1,11 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Conta Gorda",
+        "backgroundColor": "#0c0f18",
+        "create": false
+      }
+    ]
+  }
+}

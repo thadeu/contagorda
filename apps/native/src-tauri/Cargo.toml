@@ -1,0 +1,22 @@
+[package]
+name = "contagorda"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+
+[lib]
+name = "contagorda_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+# The sign-in sheet of the system (ASWebAuthenticationSession), on macOS and on iOS.
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-authentication-services = "0.3"
+objc2-foundation = "0.3"

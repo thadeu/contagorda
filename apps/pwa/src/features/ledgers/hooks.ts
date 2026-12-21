@@ -63,7 +63,15 @@ export function useAcceptInvite() {
   })
 }
 
-/** A live invite: not spent, not revoked, not past its date. */
+/**
+ * The link that goes to somebody else, so it has to open on their device. The
+ * native app runs on `tauri://localhost`, which opens nowhere but inside it:
+ * there the link points to the PWA.
+ */
 export function inviteUrl(token: string): string {
-  return `${window.location.origin}/invite/${token}`
+  const { origin, protocol, hostname } = window.location
+  const isBundled = protocol === 'tauri:' || hostname === 'tauri.localhost'
+  const base = isBundled ? import.meta.env.VITE_APP_URL || 'https://app.contagorda.com' : origin
+
+  return `${base}/invite/${token}`
 }

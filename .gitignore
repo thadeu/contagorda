@@ -8,6 +8,11 @@ dev-dist/
 .env
 .env.*
 !.env.example
+!.env.release.example
+!.env.production.example
+
+# The key of App Store Connect.
+*.p8
 
 # What a deploy interpolates into the manifests. Not secret — everything in it
 # ends up readable in the browser bundle — but it is per-machine, and the

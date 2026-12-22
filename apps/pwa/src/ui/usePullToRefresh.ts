@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
-import { thud } from '@/lib/haptics'
+import { thudPast } from '@/lib/haptics'
 
 /** How far the finger has to pull before letting go means anything. */
 const THRESHOLD = 64
@@ -111,7 +111,7 @@ export function usePullToRefresh(
       distance = Math.min(travelled * FOLLOW, MAX)
 
       // Felt at the moment letting go starts to mean something.
-      if (before < THRESHOLD && distance >= THRESHOLD) thud()
+      thudPast(THRESHOLD, before, distance)
 
       place(distance, false)
     }

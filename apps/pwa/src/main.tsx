@@ -11,10 +11,12 @@ import { openSavedSession, savedSession } from '@/app/auth/savedSession'
 import { TokenBridge } from '@/app/auth/TokenBridge'
 import { forgetMonthOnColdStart } from '@/app/coldStart'
 import { applyStoredTheme } from '@/app/theme'
+import { feelButtons } from '@/lib/haptics'
 
 configureClowk()
 forgetMonthOnColdStart()
 applyStoredTheme()
+feelButtons()
 
 // The Keychain of the native app answers later, and the provider reads the session
 // as it mounts. In a browser there is nothing to wait for.

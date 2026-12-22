@@ -32,14 +32,46 @@ export function tick(): void {
   navigator.vibrate(MS)
 }
 
+/** A button under the finger. Native only. */
+export function tap(): void {
+  if (isNative()) send(impactFeedback('light'))
+}
+
 /** A gesture that reached the point where letting go does something. Native only. */
 export function thud(): void {
   if (isNative()) send(impactFeedback('medium'))
 }
 
+/**
+ * A drag that goes past the point where letting go does something, in either
+ * direction. Felt once, at the crossing, and again only after coming back.
+ */
+export function thudPast(threshold: number, before: number, after: number): void {
+  if (Math.abs(before) <= threshold && Math.abs(after) > threshold) thud()
+}
+
 /** Something was finished: a bill that is now paid. Native only. */
 export function done(): void {
   if (isNative()) send(notificationFeedback('success'))
+}
+
+/**
+ * Gives every button of the native app its light touch.
+ *
+ * On the click and not on the finger landing: most rows of the lists are
+ * buttons, and a scroll that starts on one is not a tap. In the capture phase,
+ * because a sheet stops its events from travelling up.
+ */
+export function feelButtons(): void {
+  if (!isNative()) return
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.target instanceof Element && event.target.closest('button, a[href]')) tap()
+    },
+    { capture: true, passive: true },
+  )
 }
 
 /** An iPad, or vibration turned off in the settings, answers with an error. */

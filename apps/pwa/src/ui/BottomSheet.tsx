@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { thudPast } from '@/lib/haptics'
 import type { AppIcon } from './icons'
 import { useBodyScrollLock } from './useBodyScrollLock'
 import { useDragLock } from './useDragLock'
@@ -202,7 +203,12 @@ function SheetBottom({
     const delta = event.touches[0].clientY - startY.current
 
     // A fixed sheet does not answer an upward pull, so it does not invite one.
-    setOffset(delta > 0 || expandable ? delta : 0)
+    const next = delta > 0 || expandable ? delta : 0
+
+    // Upward there is somewhere to go only while the sheet is compact.
+    if (next > 0 || !expanded) thudPast(THRESHOLD, offset, next)
+
+    setOffset(next)
   }
 
   function handleTouchEnd(event: React.TouchEvent) {
@@ -255,7 +261,7 @@ function SheetBottom({
             ? `clamp(${COMPACT}dvh, calc(${expanded ? EXPANDED : COMPACT}dvh + ${pulledUp}px), ${EXPANDED}dvh)`
             : undefined,
         }}
-        className={`sheet-snap relative mx-2 mb-2 flex w-full max-w-md flex-col rounded-card bg-overlay p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] outline-none ${
+        className={`sheet-snap relative mx-2 mb-2 flex w-full max-w-md flex-col floating-sheet bg-overlay p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] outline-none ${
           expandable ? '' : 'max-h-[75dvh]'
         }`}
       >

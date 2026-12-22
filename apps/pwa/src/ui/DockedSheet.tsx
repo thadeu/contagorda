@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { thudPast } from '@/lib/haptics'
 import { useDragLock } from './useDragLock'
 import { useEnter } from './useEnter'
 
@@ -109,6 +110,9 @@ export function DockedSheet({ expanded, onExpandedChange, toolbar, children }: D
     }
 
     if (axis.current !== 'vertical') return
+
+    // Only toward the height it is not at already.
+    if (travelledY > 0 !== expanded) thudPast(THRESHOLD, offset, travelledY)
 
     setOffset(travelledY)
   }

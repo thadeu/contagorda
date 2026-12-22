@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { thudPast } from '@/lib/haptics'
 import { CloseIcon } from './icons'
 import { NavBar, NavButton } from './NavBar'
 import { useBodyScrollLock } from './useBodyScrollLock'
@@ -125,7 +126,10 @@ function SheetModal({ title, onClose, trailing, children }: ModalProps) {
 
     if (startY.current === null) return
 
-    setOffset(Math.max(event.touches[0].clientY - startY.current, 0))
+    const next = Math.max(event.touches[0].clientY - startY.current, 0)
+
+    thudPast(THRESHOLD, offset, next)
+    setOffset(next)
   }
 
   function handleTouchEnd(event: React.TouchEvent) {

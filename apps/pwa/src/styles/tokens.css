@@ -946,6 +946,19 @@ html[data-native] .app-surface::after {
   background-image: linear-gradient(to bottom, var(--color-canvas) 55%, transparent);
 }
 
+/* floating sheets: the foot follows the corner of the phone.
+ *
+ * They stop 8px short of the edge, where the screen itself is round, with a much
+ * larger radius than a card has. With the card's corner the two arcs nearly meet
+ * and the sheet looks cut off. A page can not ask for the radius of the screen,
+ * but only a phone with round corners has a home indicator, and its inset grows
+ * the corner to match. Everywhere else the inset is zero and a card is a card. */
+.floating-sheet {
+  --radius-foot: max(var(--radius-card), calc(env(safe-area-inset-bottom, 0px) * 1.4));
+
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-foot) var(--radius-foot);
+}
+
 /* Anything presented over the app: it fades into the panel's own surface, not
    into the page the panel is covering. */
 .footer-edge-panel {

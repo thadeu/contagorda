@@ -1,10 +1,13 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useAuth } from '@clowk/react'
+import { useDeleteAccount } from '@/app/useDeleteAccount'
 import { useGreeting, useUpdateProfile } from '@/app/useGreeting'
 import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
 import { BottomSheet } from '@/ui/BottomSheet'
+import { ConfirmSheet } from '@/ui/ConfirmSheet'
 import { ChevronRightIcon, SignOutIcon } from '@/ui/icons'
+import { ApiError } from '@/services/http'
 import { LedgerSection } from '@/features/ledgers/components/LedgerSection'
 import { ThemeSwitch } from '@/ui/ThemeSwitch'
 import { BiometricSwitch } from '@/ui/BiometricSwitch'
@@ -116,7 +119,7 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
 }
 
 /**
- * The one thing about yourself this app holds.
+ * The one thing about yourself this app holds, and the way to delete it all.
  *
  * The face and the address sit above the field as a heading rather than as rows
  * of their own: they come from the account that signed you in, and only the name
@@ -197,7 +200,53 @@ function ProfileFormSheet({
           {update.isPending ? 'Salvando…' : 'Salvar'}
         </Button>
       </form>
+
+      <DeleteAccount />
     </BottomSheet>
+  )
+}
+
+/**
+ * The way out for good.
+ *
+ * It lives one level below sign-out, inside the profile, so that nobody lands on
+ * it on the way to leaving the app for the day. The App Store asks for it to be
+ * in the app, and to delete rather than to send somebody to a form.
+ */
+function DeleteAccount() {
+  const [confirming, setConfirming] = useState(false)
+  const remove = useDeleteAccount()
+
+  return (
+    <div className="grid gap-1 px-4 pt-2">
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="min-h-12 w-full text-sm font-semibold text-out"
+      >
+        Excluir conta
+      </button>
+
+      {remove.isError && (
+        <p role="alert" className="text-center text-xs text-out">
+          {remove.error instanceof ApiError
+            ? remove.error.message
+            : 'Não deu para excluir a conta. Verifique a internet e tente de novo.'}
+        </p>
+      )}
+
+      {confirming && (
+        <ConfirmSheet
+          danger
+          title="Excluir sua conta?"
+          message="Seu acesso e os espaços que são só seus, com todos os lançamentos, são apagados para sempre. Espaços com outras pessoas continuam com elas."
+          confirmLabel={remove.isPending ? 'Excluindo…' : 'Excluir conta'}
+          pending={remove.isPending}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => remove.mutate(undefined, { onError: () => setConfirming(false) })}
+        />
+      )}
+    </div>
   )
 }
 

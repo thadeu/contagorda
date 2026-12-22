@@ -55,6 +55,8 @@ export function createApiServices(): Services {
 
       update: (input) =>
         request<{ display_name: string | null }>('/me', { method: 'PATCH', body: input }),
+
+      remove: () => request<void>('/me', { method: 'DELETE' }),
     },
 
     accounts: {

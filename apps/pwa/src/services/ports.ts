@@ -232,6 +232,12 @@ export interface ProfilePort {
    */
   get(options?: Fetching): Promise<{ display_name: string | null }>
   update(input: { display_name: string }): Promise<{ display_name: string | null }>
+
+  /**
+   * Deletes the account: the person, their sign-in, and every ledger that nobody
+   * else is in. There is no way back.
+   */
+  remove(): Promise<void>
 }
 
 export interface MonthClonesPort {

@@ -377,6 +377,12 @@ export function createMockServices(): Services {
 
         return delay(profileStore)
       },
+
+      remove: () => {
+        profileStore = { display_name: null }
+
+        return delay(undefined)
+      },
     },
 
     accounts: {

@@ -959,6 +959,16 @@ html[data-native] .app-surface::after {
   border-radius: var(--radius-card) var(--radius-card) var(--radius-foot) var(--radius-foot);
 }
 
+/* The strip takes its corners from the sheet, and a corner taller than the strip
+   is shrunk to fit it: the ends then stick out past the curve of the sheet. So it
+   is as tall as the corner, and only its last part is painted. */
+.floating-sheet .footer-edge {
+  height: max(var(--edge-fade), var(--radius-foot));
+  background-position: bottom;
+  background-size: 100% var(--edge-fade);
+  background-repeat: no-repeat;
+}
+
 /* Anything presented over the app: it fades into the panel's own surface, not
    into the page the panel is covering. */
 .footer-edge-panel {

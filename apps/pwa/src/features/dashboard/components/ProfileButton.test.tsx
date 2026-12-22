@@ -51,7 +51,7 @@ describe('ProfileButton', () => {
     })
   })
 
-  async function openDeletion() {
+  async function openMenu() {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     })
@@ -65,6 +65,11 @@ describe('ProfileButton', () => {
     )
 
     fireEvent.click(await screen.findByRole('button', { name: /sua conta/i }))
+  }
+
+  async function openDeletion() {
+    await openMenu()
+
     fireEvent.click(await screen.findByRole('button', { name: 'Perfil' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir conta' }))
 
@@ -72,6 +77,18 @@ describe('ProfileButton', () => {
 
     return within(confirm).getByRole('button', { name: 'Excluir conta' })
   }
+
+  it('keeps the settings of the device in a sheet of their own', async () => {
+    await openMenu()
+
+    expect(screen.queryByText('Aparência')).toBeNull()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Preferências' }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Preferências' })
+
+    expect(within(sheet).getByText('Aparência')).toBeTruthy()
+  })
 
   it('deletes the account only after the confirmation, and signs out', async () => {
     const remove = vi.spyOn(services.profile, 'remove').mockResolvedValue(undefined)

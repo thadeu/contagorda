@@ -65,7 +65,7 @@ interface ProfileSheetProps {
  *
  * It used to open straight onto the name field with sign-out beside it, which
  * put an edit box and the way out of the app on the same plane. This lists what
- * there is — you, the people in this space, and leaving — and each row opens
+ * there is — you, this device, the people in this space, and leaving — and each row opens
  * where it belongs.
  *
  * Sign-out sits alone under a divider. It is the only row that ends the session,
@@ -80,6 +80,7 @@ interface ProfileSheetProps {
 export function ProfileSheet({ name, email, avatarUrl = null, onClose }: ProfileSheetProps) {
   const { signOut } = useAuth()
   const [editing, setEditing] = useState(false)
+  const [adjusting, setAdjusting] = useState(false)
 
   return (
     <>
@@ -89,15 +90,10 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
           <ChevronRightIcon className="size-4 shrink-0 text-muted" />
         </MenuRow>
 
-        <div className="flex min-h-13 items-center justify-between gap-3 px-4">
-          <span className="text-[0.9375rem] font-medium text-ink">Aparência</span>
-
-          <ThemeSwitch />
-        </div>
-
-        <BiometricSwitch userName={name} />
-
-        <HapticsSwitch />
+        <MenuRow onClick={() => setAdjusting(true)}>
+          <span className="text-[0.9375rem] font-medium text-ink">Preferências</span>
+          <ChevronRightIcon className="size-4 shrink-0 text-muted" />
+        </MenuRow>
 
         <LedgerSection />
 
@@ -117,7 +113,33 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
           onClose={() => setEditing(false)}
         />
       )}
+
+      {adjusting && <PreferencesSheet userName={name} onClose={() => setAdjusting(false)} />}
     </>
+  )
+}
+
+/**
+ * How the app behaves on this device.
+ *
+ * Every row here belongs to the phone and not to the account, which is why they
+ * sit together and apart from the profile. The menu above only names places to
+ * go, so a new setting makes this sheet longer and never the menu. A row that
+ * the device can not offer hides itself.
+ */
+function PreferencesSheet({ userName, onClose }: { userName: string; onClose: () => void }) {
+  return (
+    <BottomSheet title="Preferências" onClose={onClose}>
+      <div className="flex min-h-13 items-center justify-between gap-3 px-4">
+        <span className="text-[0.9375rem] font-medium text-ink">Aparência</span>
+
+        <ThemeSwitch />
+      </div>
+
+      <BiometricSwitch userName={userName} />
+
+      <HapticsSwitch />
+    </BottomSheet>
   )
 }
 

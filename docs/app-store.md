@@ -17,8 +17,6 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 
 ### In production
 
-- [ ] **P1 Publish the site,** with the new privacy policy, the terms and `/support/`. The app
-      links to all three.
 - [ ] **P1 A way in for the reviewer** (2.1). The live sign-in has Google, Apple, GitHub and a
       link by email, and a reviewer can not read our email. Turn on the password in the Clowk
       instance, and make one account with some months of rows in it.
@@ -27,9 +25,6 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 
 ### In App Store Connect
 
-- [ ] **P1 The app record** with the identifier `com.contagorda.mobile`, and the name.
-- [ ] **P1 The key** (role App Manager), in `apps/native/.env.release`. `make ios:release` stops
-      without it.
 - [ ] **P1 App Privacy,** the age rating, the category (Finance) and the price. Answers below.
 - [ ] **P1 The texts and the screenshots:** ready in `docs/app-store/pt-BR.md`, to be pasted.
       From April 2027, an app built with the SDK of iOS 27.1 or later also needs screenshots
@@ -51,6 +46,8 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 | Links to the privacy policy, the terms and the help | the foot of the profile menu, `src/lib/site.ts` |
 | A privacy policy that names the data, who sees it and how to delete it | `apps/lp/app/privacy` |
 | Links open in Safari, for our two sites only | `capabilities/default.json` |
+| The app record and its own key of App Store Connect | `apps/native/.env.release`; the `.p8` file stays out of the repository |
+| The first build in App Store Connect: 0.1.0 (2612212206) | sent on 2026-12-21 |
 | The privacy manifest | `gen/apple/contagorda_iOS/PrivacyInfo.xcprivacy` |
 | "No special encryption": only HTTPS | `ITSAppUsesNonExemptEncryption` in `Info.plist` |
 | The reason for Face ID, in Portuguese | `NSFaceIDUsageDescription` in `Info.plist` |

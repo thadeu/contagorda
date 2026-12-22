@@ -25,10 +25,11 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 
 ### In App Store Connect
 
-- [ ] **P1 App Privacy,** the age rating, the category (Finance) and the price. Answers below.
-- [ ] **P1 The texts and the screenshots:** ready in `docs/app-store/pt-BR.md`, to be pasted.
-      From April 2027, an app built with the SDK of iOS 27.1 or later also needs screenshots
-      for the iPhone Duo.
+- [ ] **P1 App Privacy** and the price (free). Only on the website. The answers are below.
+- [ ] **P1 The build** 1.0.0, chosen on the page of the version, and the copyright.
+- [ ] **P1 The contact and the notes for the reviewer.** The notes are below.
+- [ ] **P3 Screenshots for the iPhone Duo,** from April 2027, for an app built with the SDK of
+      iOS 27.1 or later.
 - [ ] **P2 The kind of developer account.** Services in finance "should be submitted by a legal
       entity" (5.1.1 (ix)). Conta Gorda is a notebook of expenses: it moves no money and
       connects to no bank. The notes for the reviewer say so first.
@@ -47,7 +48,9 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 | A privacy policy that names the data, who sees it and how to delete it | `apps/lp/app/privacy` |
 | Links open in Safari, for our two sites only | `capabilities/default.json` |
 | The app record and its own key of App Store Connect | `apps/native/.env.release`; the `.p8` file stays out of the repository |
-| The first build in App Store Connect: 0.1.0 (2612212206) | sent on 2026-12-21 |
+| The texts, the addresses, the category and the screenshots | `make ios:store`, from `docs/app-store/pt-BR.md` |
+| The age rating says no to "unrestricted web access" | `scripts/store.mjs` |
+| Version 1.0.0 in TestFlight | sent on 2026-12-21, build 2612212231 |
 | The privacy manifest | `gen/apple/contagorda_iOS/PrivacyInfo.xcprivacy` |
 | "No special encryption": only HTTPS | `ITSAppUsesNonExemptEncryption` in `Info.plist` |
 | The reason for Face ID, in Portuguese | `NSFaceIDUsageDescription` in `Info.plist` |
@@ -95,6 +98,7 @@ space is shared only by an invite link, with people the owner chose.
 ```sh
 make ios:release          # builds the .ipa, signed for the App Store, then asks to send it
 make ios:upload           # sends the last build, when the answer was no
+make ios:store            # shows what is different in the store page; YES=1 sends it
 ```
 
 The build shows in TestFlight some minutes later. Test it there before the review.

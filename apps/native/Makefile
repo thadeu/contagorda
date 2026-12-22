@@ -9,7 +9,7 @@ YES_FLAG := $(if $(YES),--yes,)
 
 help:
 	@echo "setup test test-turbo lint typecheck"
-	@echo "ios:dev ios:prod ios:build ios:release ios:upload ios:open ios:icon ios:init"
+	@echo "ios:dev ios:prod ios:build ios:release ios:upload ios:store ios:open ios:icon ios:init"
 
 # The Rust version comes from mise.toml at the root, and the iOS targets with it.
 setup:
@@ -43,6 +43,10 @@ ios\:release:
 
 ios\:upload:
 	@scripts/release.sh upload
+
+# The store page, from docs/app-store/pt-BR.md. It only shows the differences without YES=1.
+ios\:store:
+	@node scripts/store.mjs $(YES_FLAG)
 
 # The Xcode project, to look at signing or capabilities by hand.
 ios\:open:

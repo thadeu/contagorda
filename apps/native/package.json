@@ -1,7 +1,7 @@
 {
   "name": "@contagorda/native",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "tauri": "tauri",
@@ -10,6 +10,7 @@
     "ios:prod": "make ios:prod",
     "ios:release": "make ios:release",
     "ios:upload": "make ios:upload",
+    "ios:store": "make ios:store",
     "ios:open": "make ios:open",
     "ios:init": "make ios:init",
     "ios:icon": "make ios:icon"

@@ -52,8 +52,8 @@ targets:
         CFBundleDevelopmentRegion: pt-BR
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: O Conta Gorda usa o Face ID para abrir o app só para você.
-        CFBundleShortVersionString: 0.1.0
-        CFBundleVersion: "0.1.0"
+        CFBundleShortVersionString: 1.0.0
+        CFBundleVersion: "1.0.0"
     entitlements:
       path: contagorda_iOS/contagorda_iOS.entitlements
     scheme:

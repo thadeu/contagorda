@@ -16,6 +16,7 @@
     "ios:build": "make ios:build",
     "ios:release": "make ios:release",
     "ios:upload": "make ios:upload",
+    "ios:store": "make ios:store",
     "ios:open": "make ios:open",
     "ios:init": "make ios:init",
     "ios:icon": "make ios:icon"

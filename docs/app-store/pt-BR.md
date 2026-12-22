@@ -1,12 +1,13 @@
 # The store page in Portuguese (Brazil)
 
-The texts for App Store Connect. Portuguese (Brazil) is the primary language of the app record.
+The texts for App Store Connect. `make ios:store` compares the page with this file, and
+`make ios:store YES=1` sends it. Portuguese (Brazil) is the primary language of the app record.
 
 | Field | Limit | Text |
 |---|---|---|
-| Name | 30 | Conta Gorda: Finanças |
+| Name | 30 | Conta Gorda |
 | Subtitle | 30 | Controle de gastos do mês |
-| Keywords | 100 | despesas,receitas,orcamento,dinheiro,planilha,casal,familia,boleto,salario,mensal,economizar,parcela |
+| Keywords | 100 | despesas,receitas,orcamento,dinheiro,planilha,casal,familia,boleto,salario,mensal,parcela,financas |
 | Support URL | | https://contagorda.com/support/ |
 | Marketing URL | | https://contagorda.com/ |
 | Privacy Policy URL | | https://contagorda.com/privacy/ |

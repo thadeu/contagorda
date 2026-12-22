@@ -11,6 +11,7 @@ import {
   Clock,
   Home,
   LogOut,
+  Settings,
   Pencil,
   Plus,
   RefreshCw,
@@ -75,6 +76,7 @@ export const PendingIcon = tuned(Clock)
 export const UnpaidIcon = tuned(RotateCcw)
 export const EditIcon = tuned(Pencil)
 export const DeleteIcon = tuned(Trash2)
+export const SettingsIcon = tuned(Settings)
 export const SignOutIcon = tuned(LogOut)
 export const LockIcon = tuned(Lock)
 export const CloseIcon = tuned(X)

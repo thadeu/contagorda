@@ -6,7 +6,8 @@ import { Avatar } from '@/ui/Avatar'
 import { Button } from '@/ui/Button'
 import { BottomSheet } from '@/ui/BottomSheet'
 import { ConfirmSheet } from '@/ui/ConfirmSheet'
-import { ChevronRightIcon, SignOutIcon } from '@/ui/icons'
+import { ChevronRightIcon, SettingsIcon, SignOutIcon } from '@/ui/icons'
+import { isNative } from '@/lib/native'
 import { ApiError } from '@/services/http'
 import { LedgerSection } from '@/features/ledgers/components/LedgerSection'
 import { ThemeSwitch } from '@/ui/ThemeSwitch'
@@ -91,7 +92,15 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
         </MenuRow>
 
         <MenuRow onClick={() => setAdjusting(true)}>
-          <span className="text-[0.9375rem] font-medium text-ink">Preferências</span>
+          <span className="min-w-0">
+            <span className="block text-[0.9375rem] font-medium text-ink">Preferências</span>
+
+            <span className="flex items-center gap-1.5 pt-0.5 text-xs text-muted">
+              <SettingsIcon className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{preferencesHint()}</span>
+            </span>
+          </span>
+
           <ChevronRightIcon className="size-4 shrink-0 text-muted" />
         </MenuRow>
 
@@ -117,6 +126,11 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
       {adjusting && <PreferencesSheet userName={name} onClose={() => setAdjusting(false)} />}
     </>
   )
+}
+
+/** Names only what the sheet will really show: a browser has no vibration to set. */
+function preferencesHint(): string {
+  return isNative() ? 'Biometria, vibração e mais' : 'Aparência, biometria e mais'
 }
 
 /**

@@ -83,7 +83,7 @@ describe('ProfileButton', () => {
 
     expect(screen.queryByText('Aparência')).toBeNull()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Preferências' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Preferências/ }))
 
     const sheet = await screen.findByRole('dialog', { name: 'Preferências' })
 

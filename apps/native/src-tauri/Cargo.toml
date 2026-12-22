@@ -13,6 +13,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
 
 # The lock with Face ID and the vibration of the phone: only a phone has them.
 [target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]

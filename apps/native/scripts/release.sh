@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds Conta Gorda for the App Store (iPhone and iPad), and sends it to App Store Connect.
+# Builds Conta Gorda for the App Store (iPhone), and sends it to App Store Connect.
 #
 #   make ios:release           builds the app, signed for the App Store, then asks: send it
 #                              now? Enter is yes.

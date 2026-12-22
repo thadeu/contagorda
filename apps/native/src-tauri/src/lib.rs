@@ -8,13 +8,16 @@ mod keychain;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().invoke_handler(tauri::generate_handler![
-        auth::auth_native,
-        auth::auth_cancel,
-        keychain::keychain_get,
-        keychain::keychain_set,
-        keychain::keychain_remove
-    ]);
+    let builder = tauri::Builder::default()
+        // A link with target="_blank" opens in the browser. Without it, a tap does nothing.
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            auth::auth_native,
+            auth::auth_cancel,
+            keychain::keychain_get,
+            keychain::keychain_set,
+            keychain::keychain_remove
+        ]);
 
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_biometric::init()).plugin(tauri_plugin_haptics::init());

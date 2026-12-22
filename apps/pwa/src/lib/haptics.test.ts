@@ -1,7 +1,7 @@
-import { impactFeedback } from '@tauri-apps/plugin-haptics'
+import { impactFeedback, notificationFeedback, selectionFeedback } from '@tauri-apps/plugin-haptics'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { feelButtons, thudPast } from '@/lib/haptics'
+import { done, feelButtons, setHapticsEnabled, thudPast, tick } from '@/lib/haptics'
 
 vi.mock('@tauri-apps/plugin-haptics', () => ({
   impactFeedback: vi.fn().mockResolvedValue(undefined),
@@ -10,6 +10,7 @@ vi.mock('@tauri-apps/plugin-haptics', () => ({
 }))
 
 beforeEach(() => {
+  localStorage.clear()
   document.body.innerHTML = '<button><span>Editar</span></button><p>Texto</p>'
 })
 
@@ -52,4 +53,22 @@ test('a drag is felt at the crossing only, both ways', () => {
   thudPast(70, 60, 80)
   thudPast(70, -60, -80)
   expect(impactFeedback).toHaveBeenCalledTimes(2)
+})
+
+test('turned off, nothing is felt until it is turned on again', () => {
+  Object.assign(window, { __TAURI_INTERNALS__: {} })
+  setHapticsEnabled(false)
+
+  tick()
+  done()
+  thudPast(70, 60, 80)
+
+  expect(selectionFeedback).not.toHaveBeenCalled()
+  expect(notificationFeedback).not.toHaveBeenCalled()
+  expect(impactFeedback).not.toHaveBeenCalled()
+
+  setHapticsEnabled(true)
+  tick()
+
+  expect(selectionFeedback).toHaveBeenCalledTimes(1)
 })

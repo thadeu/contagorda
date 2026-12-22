@@ -11,6 +11,7 @@ import { ApiError } from '@/services/http'
 import { LedgerSection } from '@/features/ledgers/components/LedgerSection'
 import { ThemeSwitch } from '@/ui/ThemeSwitch'
 import { BiometricSwitch } from '@/ui/BiometricSwitch'
+import { HapticsSwitch } from '@/ui/HapticsSwitch'
 
 interface ProfileButtonProps {
   name: string
@@ -95,6 +96,8 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
         </div>
 
         <BiometricSwitch userName={name} />
+
+        <HapticsSwitch />
 
         <LedgerSection />
 

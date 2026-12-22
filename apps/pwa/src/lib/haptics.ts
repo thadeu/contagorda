@@ -1,4 +1,5 @@
 import { impactFeedback, notificationFeedback, selectionFeedback } from '@tauri-apps/plugin-haptics'
+import { useSyncExternalStore } from 'react'
 
 import { isNative } from '@/lib/native'
 
@@ -16,13 +17,54 @@ import { isNative } from '@/lib/native'
  * the month is already said by the lit column, the figure and the label.
  */
 
+const KEY = 'contagorda:haptics'
+
+const listeners = new Set<() => void>()
+
+/** On until somebody turns it off. The choice is per device, like the theme. */
+export function isHapticsEnabled(): boolean {
+  try {
+    return localStorage.getItem(KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+export function setHapticsEnabled(enabled: boolean): void {
+  try {
+    if (enabled) {
+      localStorage.removeItem(KEY)
+    } else {
+      localStorage.setItem(KEY, 'off')
+    }
+  } catch (error) {
+    console.warn('[haptics] could not persist the setting', error)
+  }
+
+  listeners.forEach((listener) => listener())
+}
+
+export function useHapticsEnabled(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+
+      return () => listeners.delete(listener)
+    },
+    isHapticsEnabled,
+    () => true,
+  )
+}
+
 /** Short enough to read as a tick rather than as an alert. */
 const MS = 8
 
 /** A single light tick. For a selection changing, and nothing heavier. */
 export function tick(): void {
+  if (!isHapticsEnabled()) return
+
   if (isNative()) {
-    send(selectionFeedback())
+    send(selectionFeedback)
 
     return
   }
@@ -34,12 +76,12 @@ export function tick(): void {
 
 /** A button under the finger. Native only. */
 export function tap(): void {
-  if (isNative()) send(impactFeedback('light'))
+  if (isNative()) send(() => impactFeedback('light'))
 }
 
 /** A gesture that reached the point where letting go does something. Native only. */
 export function thud(): void {
-  if (isNative()) send(impactFeedback('medium'))
+  if (isNative()) send(() => impactFeedback('medium'))
 }
 
 /**
@@ -52,7 +94,7 @@ export function thudPast(threshold: number, before: number, after: number): void
 
 /** Something was finished: a bill that is now paid. Native only. */
 export function done(): void {
-  if (isNative()) send(notificationFeedback('success'))
+  if (isNative()) send(() => notificationFeedback('success'))
 }
 
 /**
@@ -75,6 +117,8 @@ export function feelButtons(): void {
 }
 
 /** An iPad, or vibration turned off in the settings, answers with an error. */
-function send(feedback: Promise<unknown>): void {
-  feedback.catch(() => undefined)
+function send(feedback: () => Promise<unknown>): void {
+  if (!isHapticsEnabled()) return
+
+  feedback().catch(() => undefined)
 }

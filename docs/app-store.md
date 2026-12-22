@@ -10,8 +10,8 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 
 ### In the code
 
-- [ ] **P2 Sign in with Apple is not revoked when an account is deleted.** Apple asks for its
-      token to be revoked. This is work in Clowk, and it helps Bitspeak too.
+- [ ] **P2 Revoke Sign in with Apple when an account is deleted.** Written in Clowk, on the
+      branch `feat/revoke-apple-token`. It needs the merge and the deploy.
 - [ ] **P3 The title of the sign-in page is in English** even when the phone is in Portuguese.
       This is work in Clowk.
 
@@ -26,7 +26,7 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 ### In App Store Connect
 
 - [ ] **P1 App Privacy** and the price (free). Only on the website. The answers are below.
-- [ ] **P1 The build** 1.0.0, chosen on the page of the version, and the copyright.
+- [ ] **P1 The copyright,** on the page of the version.
 - [ ] **P1 The contact and the notes for the reviewer.** The notes are below.
 - [ ] **P3 Screenshots for the iPhone Duo,** from April 2027, for an app built with the SDK of
       iOS 27.1 or later.
@@ -50,7 +50,7 @@ P1 stops the review or the upload. P2 is a likely rejection. P3 is worth doing.
 | The app record and its own key of App Store Connect | `apps/native/.env.release`; the `.p8` file stays out of the repository |
 | The texts, the addresses, the category and the screenshots | `make ios:store`, from `docs/app-store/pt-BR.md` |
 | The age rating says no to "unrestricted web access" | `scripts/store.mjs` |
-| Version 1.0.0 in TestFlight | sent on 2026-12-21, build 2612212231 |
+| Version 1.0.0 in TestFlight | sent on 2026-12-21, build 2612212231, chosen for the store version |
 | The privacy manifest | `gen/apple/contagorda_iOS/PrivacyInfo.xcprivacy` |
 | "No special encryption": only HTTPS | `ITSAppUsesNonExemptEncryption` in `Info.plist` |
 | The reason for Face ID, in Portuguese | `NSFaceIDUsageDescription` in `Info.plist` |

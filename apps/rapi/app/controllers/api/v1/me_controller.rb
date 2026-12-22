@@ -11,6 +11,21 @@ module Api
         render json: profile
       end
 
+      # Everything about the person, here and at Clowk. See `User::Delete`.
+      def destroy
+        User::Delete.call(user: current_user, access_token: current_token)
+
+        head :no_content
+      rescue User::Delete::IdentityKept => error
+        Rails.logger.error("[account] deletion undone, the identity stayed: #{error.message}")
+
+        reject!(
+          "identity_kept",
+          "Não foi possível excluir a conta agora. Nada foi apagado. Saia, entre de novo e tente outra vez.",
+          status: :bad_gateway
+        )
+      end
+
       private
         def profile
           {

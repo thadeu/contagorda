@@ -479,6 +479,19 @@ from a deliberate choice.
 app can render "Você" instead of the person's own name beside a row they entered.
 Nothing answers that today.
 
+#### `DELETE /me`
+
+Deletes the account. `204`, and there is no way back.
+
+A ledger with nobody else in it goes with everything it holds. A shared ledger
+stays: its oldest other member becomes the owner if the person leaving was it,
+and the rows they entered keep no author. The sign-in is deleted at Clowk in the
+same step; when Clowk refuses, the answer is `502` `identity_kept` and nothing
+was deleted.
+
+After it, a token of that person that has not expired yet gets `401`
+`account_deleted` on every route.
+
 ---
 
 ## What the schema had to change

@@ -1,4 +1,10 @@
 class User < ApplicationRecord
+  # The token is good and the account behind it is gone.
+  Deleted = Class.new(StandardError)
+
+  # Longer than any access token lives.
+  DELETED_FOR = 24.hours
+
   has_many :memberships, class_name: "Ledger::Membership", dependent: :destroy
   has_many :ledgers, through: :memberships
 
@@ -12,6 +18,8 @@ class User < ApplicationRecord
   # address, and keying on it would either strand the old row or hand one
   # person's data to whoever claimed the address next.
   def self.from_clowk!(claims)
+    raise Deleted if deleted?(claims.id)
+
     user = find_or_initialize_by(clowk_sub: claims.id)
 
     user.email = claims.email
@@ -22,6 +30,24 @@ class User < ApplicationRecord
     user.ensure_ledger!
     user
   end
+
+  # A token is checked against a public key and never against Clowk, so another
+  # phone of the same person keeps a good one for a while after the account is
+  # deleted. Its next request would create the person again, with an empty
+  # ledger, right after we told them everything was gone.
+  def self.remember_deleted(clowk_sub)
+    Rails.cache.write(deleted_key(clowk_sub), true, expires_in: DELETED_FOR)
+  end
+
+  def self.deleted?(clowk_sub)
+    Rails.cache.exist?(deleted_key(clowk_sub))
+  end
+
+  def self.deleted_key(clowk_sub)
+    "cg/deleted_user/#{clowk_sub}"
+  end
+
+  private_class_method :deleted_key
 
   # `GET /ledgers` is never empty, because the app has nothing to render until a
   # ledger is known — it blocks on that answer before the first screen paints.

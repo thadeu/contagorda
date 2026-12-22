@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       # Answered before a ledger is known.
-      resource :me, only: %i[show update], controller: :me
+      resource :me, only: %i[show update destroy], controller: :me
 
       resources :ledgers, only: %i[index create] do
         resources :members, only: %i[index destroy]

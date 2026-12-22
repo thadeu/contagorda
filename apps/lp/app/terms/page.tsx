@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Termos de uso" updatedAt="28 de setembro de 2026">
+    <LegalPage title="Termos de uso" updatedAt="21 de dezembro de 2026">
       <h2>1. Aceitação</h2>
       <p>
         Ao acessar ou usar os produtos da ContaGorda — o ContaGorda Pay e o ContaGorda Finanças — você concorda com
@@ -24,13 +24,14 @@ export default function TermsPage() {
           configurar. O processamento do pagamento é feito pelo gateway, sob os termos dele.
         </li>
         <li>
-          <strong>ContaGorda Finanças</strong>: registra receitas e despesas e mostra o saldo do mês.
+          <strong>ContaGorda Finanças</strong>: registra as receitas e despesas que você digita e mostra o saldo do mês. Não movimenta
+          dinheiro, não se conecta a bancos e não dá recomendação financeira.
         </li>
       </ul>
 
       <h2>3. Conta de acesso</h2>
       <p>
-        Os produtos compartilham a mesma conta de acesso. Você é responsável pelas atividades feitas com a sua conta e
+        Cada produto tem a sua própria conta de acesso. Excluir a conta de um não afeta a do outro. Você é responsável pelas atividades feitas com a sua conta e
         pela segurança das suas credenciais, inclusive das credenciais de gateway informadas no painel do Pay.
       </p>
 

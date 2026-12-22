@@ -8,6 +8,7 @@ const links = [
   { label: 'Finanças', href: FIN_URL },
   { label: 'Termos de uso', href: '/terms/' },
   { label: 'Privacidade', href: '/privacy/' },
+  { label: 'Ajuda', href: '/support/' },
 ];
 
 export default function Footer() {

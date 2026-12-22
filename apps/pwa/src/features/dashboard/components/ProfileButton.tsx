@@ -8,6 +8,7 @@ import { BottomSheet } from '@/ui/BottomSheet'
 import { ConfirmSheet } from '@/ui/ConfirmSheet'
 import { ChevronRightIcon, SettingsIcon, SignOutIcon } from '@/ui/icons'
 import { isNative } from '@/lib/native'
+import { PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '@/lib/site'
 import { ApiError } from '@/services/http'
 import { LedgerSection } from '@/features/ledgers/components/LedgerSection'
 import { ThemeSwitch } from '@/ui/ThemeSwitch'
@@ -112,6 +113,8 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
           <span className="text-[0.9375rem] font-medium text-out">Sair</span>
           <SignOutIcon className="size-4 shrink-0 text-out" />
         </MenuRow>
+
+        <SiteLinks />
       </BottomSheet>
 
       {editing && (
@@ -125,6 +128,35 @@ export function ProfileSheet({ name, email, avatarUrl = null, onClose }: Profile
 
       {adjusting && <PreferencesSheet userName={name} onClose={() => setAdjusting(false)} />}
     </>
+  )
+}
+
+/**
+ * What the app owes in writing, and where to ask for help.
+ *
+ * Small and last: nobody opens this menu for them, and the App Store wants them
+ * to be easy to find by somebody who does.
+ */
+function SiteLinks() {
+  return (
+    <nav aria-label="Sobre o Conta Gorda" className="flex justify-center gap-1 pt-1">
+      <SiteLink href={PRIVACY_URL}>Privacidade</SiteLink>
+      <SiteLink href={TERMS_URL}>Termos</SiteLink>
+      <SiteLink href={SUPPORT_URL}>Ajuda</SiteLink>
+    </nav>
+  )
+}
+
+function SiteLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="flex min-h-11 items-center px-3 text-xs text-muted"
+    >
+      {children}
+    </a>
   )
 }
 

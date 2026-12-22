@@ -90,6 +90,18 @@ describe('ProfileButton', () => {
     expect(within(sheet).getByText('Aparência')).toBeTruthy()
   })
 
+  it('links to the privacy policy, the terms and the help', async () => {
+    await openMenu()
+
+    const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+    expect(links).toEqual([
+      'https://contagorda.com/privacy/',
+      'https://contagorda.com/terms/',
+      'https://contagorda.com/support/',
+    ])
+  })
+
   it('deletes the account only after the confirmation, and signs out', async () => {
     const remove = vi.spyOn(services.profile, 'remove').mockResolvedValue(undefined)
     const confirm = await openDeletion()

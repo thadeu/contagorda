@@ -20,6 +20,7 @@
 		AD5D868E7FE6FA4CD86E6BCF /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1D91D0FAC0A55B5397B9107 /* UIKit.framework */; };
 		B8116C6D16856B95CA88FCE2 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EE30B0AB6CF762CD7E49781E /* libapp.a */; };
 		FDC4B7AC7C29470CEDCF75DF /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1F7FFF38436571D261C1B46 /* AuthenticationServices.framework */; };
+		5C1E7A90D2B84F63A1C0E5B7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C48D20F6917B4EA5B3D1682E /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +45,7 @@
 		EE30B0AB6CF762CD7E49781E /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		F1D91D0FAC0A55B5397B9107 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
 		F5CA6E5DE447AC89A3297342 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		C48D20F6917B4EA5B3D1682E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				81CCF8AC056635C82731C138 /* contagorda_iOS.entitlements */,
+				C48D20F6917B4EA5B3D1682E /* PrivacyInfo.xcprivacy */,
 				0DA438D694E8FB7FC6B0AF52 /* Info.plist */,
 			);
 			path = contagorda_iOS;
@@ -218,6 +221,7 @@
 			files = (
 				22F65FFA603376D8B8487650 /* Assets.xcassets in Resources */,
 				253EE3907372CEEA33B1DA31 /* LaunchScreen.storyboard in Resources */,
+				5C1E7A90D2B84F63A1C0E5B7 /* PrivacyInfo.xcprivacy in Resources */,
 				AB6E61A6B71D603BA0D0E33C /* assets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -349,7 +353,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.contagorda.mobile;
 				PRODUCT_NAME = "Conta Gorda";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALID_ARCHS = arm64;
 				DEVELOPMENT_TEAM = "U22N5K39CV";
 			};
@@ -381,7 +385,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.contagorda.mobile;
 				PRODUCT_NAME = "Conta Gorda";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALID_ARCHS = arm64;
 				DEVELOPMENT_TEAM = "U22N5K39CV";
 			};

@@ -1,3 +1,5 @@
+import { tick } from '@/lib/haptics'
+
 interface SwitchProps {
   checked: boolean
   onChange: (checked: boolean) => void
@@ -46,12 +48,17 @@ interface SwitchProps {
  * knob. It has to be told to fill.
  */
 export function Switch({ checked, onChange, label }: SwitchProps) {
+  function handleChange(next: boolean) {
+    tick()
+    onChange(next)
+  }
+
   return (
     <span className="relative inline-flex h-[1.6em] w-[3.58rem] shrink-0">
       <input
         type="checkbox"
         checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
+        onChange={(event) => handleChange(event.target.checked)}
         aria-label={label}
         className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer appearance-none opacity-0"
       />

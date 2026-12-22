@@ -4,10 +4,20 @@
 mod auth;
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 mod auth_native;
+mod keychain;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().invoke_handler(tauri::generate_handler![auth::auth_native, auth::auth_cancel]);
+    let builder = tauri::Builder::default().invoke_handler(tauri::generate_handler![
+        auth::auth_native,
+        auth::auth_cancel,
+        keychain::keychain_get,
+        keychain::keychain_set,
+        keychain::keychain_remove
+    ]);
+
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_biometric::init()).plugin(tauri_plugin_haptics::init());
 
     #[cfg(target_os = "ios")]
     let builder = builder.setup(|app| {

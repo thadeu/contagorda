@@ -2,6 +2,7 @@ import { SubdomainResolver, TokenManager } from '@clowk/core'
 import { invoke } from '@tauri-apps/api/core'
 
 import { codeChallenge, codeVerifier } from '@/app/auth/pkce'
+import { savedSession, sessionWritten } from '@/app/auth/savedSession'
 import { PUBLISHABLE_KEY } from '@/clowk'
 import { isNative } from '@/lib/native'
 
@@ -69,11 +70,13 @@ async function goNative(page: string): Promise<SignInResult> {
 
   if (!answer) return 'closed'
 
-  await new TokenManager({ publishableKey: PUBLISHABLE_KEY }).exchangeCode({
+  await new TokenManager({ publishableKey: PUBLISHABLE_KEY, storage: savedSession() }).exchangeCode({
     code: codeOf(answer),
     codeVerifier: verifier,
     redirectUri: NATIVE_REDIRECT_URI,
   })
+
+  await sessionWritten()
 
   window.location.reload()
 

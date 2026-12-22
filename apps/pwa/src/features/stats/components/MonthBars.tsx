@@ -44,7 +44,7 @@ interface MonthBarsProps {
  * chart are there for the long trips.
  *
  * Each month crossing the centre asks for a tick, the way a picker wheel does.
- * It arrives on Android and never on iOS, which has no haptics API at all — see
+ * It arrives on Android and in the native app, and never in Safari — see
  * `lib/haptics`. Nothing here depends on it, and the month is already said by
  * the lit column, the figure and the label.
  *

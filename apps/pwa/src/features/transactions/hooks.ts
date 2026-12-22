@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { done } from '@/lib/haptics'
 import { services } from '@/services'
 import type { Scope } from '@/services/ports'
 import type { Recurrence } from './recurrence'
@@ -94,6 +95,8 @@ export function useTogglePaid(month: string) {
 
     onMutate: async ({ id, paid }) => {
       const key = transactionKeys.month(month)
+
+      if (paid) done()
 
       await client.cancelQueries({ queryKey: key })
 

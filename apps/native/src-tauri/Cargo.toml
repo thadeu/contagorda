@@ -14,6 +14,15 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
+# The lock with Face ID and the vibration of the phone: only a phone has them.
+[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
+tauri-plugin-biometric = "2"
+tauri-plugin-haptics = "2"
+
+# The Keychain, for the saved sign-in.
+[target.'cfg(target_os = "ios")'.dependencies]
+security-framework = "3"
+
 # The sign-in sheet of the system (ASWebAuthenticationSession), on macOS and on iOS.
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 block2 = "0.6"

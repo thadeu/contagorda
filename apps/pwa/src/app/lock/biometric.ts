@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from 'react'
 
+import { askNativeBiometric, isNativeBiometricAvailable } from '@/app/lock/nativeBiometric'
+import { isNative } from '@/lib/native'
+
 const KEY = 'contagorda:biometric'
+
+/** What is stored in the native app, where the system has no credential to name. */
+const NATIVE_ID = 'native'
+
 const RP_NAME = 'Conta Gorda'
 
 /**
@@ -36,6 +43,8 @@ export function isBiometricEnabled(): boolean {
  */
 export async function isBiometricAvailable(): Promise<boolean> {
   try {
+    if (isNative()) return await isNativeBiometricAvailable()
+
     if (typeof PublicKeyCredential === 'undefined') return false
 
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
@@ -55,6 +64,8 @@ export async function isBiometricAvailable(): Promise<boolean> {
  * can show the switch snapping back and nothing else.
  */
 export async function enrollBiometric(userName: string): Promise<boolean> {
+  if (isNative()) return enrollNative()
+
   try {
     const credential = (await navigator.credentials.create({
       publicKey: {
@@ -96,6 +107,14 @@ export async function enrollBiometric(userName: string): Promise<boolean> {
   }
 }
 
+async function enrollNative(): Promise<boolean> {
+  if ((await askNativeBiometric('Ligar a biometria no Conta Gorda')) !== 'passed') return false
+
+  writeCredentialId(NATIVE_ID)
+
+  return true
+}
+
 export function disableBiometric(): void {
   writeCredentialId(null)
 }
@@ -126,6 +145,8 @@ export async function verifyBiometric(): Promise<BiometricResult> {
   const id = readCredentialId()
 
   if (id === null) return 'unavailable'
+
+  if (isNative()) return askNativeBiometric('Abrir o Conta Gorda')
 
   try {
     const assertion = (await navigator.credentials.get({

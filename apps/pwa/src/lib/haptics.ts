@@ -1,31 +1,19 @@
+import { impactFeedback, notificationFeedback, selectionFeedback } from '@tauri-apps/plugin-haptics'
+
+import { isNative } from '@/lib/native'
+
 /**
- * A tap you feel, where the platform allows one — which, on the platform this
- * app was built for, is nowhere.
+ * A tap you feel, where the platform allows one.
  *
- * There is no haptics API on the web. `navigator.vibrate` exists and works on
- * Android; Safari has never shipped it, on iOS or anywhere, and an installed PWA
- * is Safari.
- *
- * The one iOS opening we tried was the switch-styled checkbox added in 17.4,
- * which the system wires to the taptic engine: toggling one by hand produces the
- * tick a native switch makes, and the hope was that toggling it from script
- * would too. **It does not.** Tested in the installed app on the device, in the
- * gesture handler, with the element in the document — nothing. The engine is
- * reached by the control being touched, not by its state changing, and script
- * cannot fake being touched.
- *
- * That code is gone rather than kept behind a comment. A hack that does nothing
- * is worse than no hack: it reads as working to whoever finds it next, and the
- * only way to learn otherwise is to hold a phone and notice an absence.
+ * The native app has the taptic engine, and every kind of touch below is the one
+ * iOS uses for the same thing. A browser has no haptics API: `navigator.vibrate`
+ * works on Android, and Safari has never shipped it, so the PWA on an iPhone stays
+ * still. The switch-styled checkbox of iOS 17.4, toggled from script, was tested on
+ * the device and does nothing.
  *
  * So this is a request, not a call. Nothing above it branches on whether it
  * worked, and nothing is ever communicated by feel alone — on the history chart
- * the month is already said by the lit column, the figure and the label. On
- * Android the buzz arrives; on iPhone the app is exactly as it was.
- *
- * Real haptics on iOS need `UIImpactFeedbackGenerator`, which needs the native
- * app. It is the clearest thing the web version cannot do that the native one
- * can, and worth remembering when that decision comes up.
+ * the month is already said by the lit column, the figure and the label.
  */
 
 /** Short enough to read as a tick rather than as an alert. */
@@ -33,7 +21,28 @@ const MS = 8
 
 /** A single light tick. For a selection changing, and nothing heavier. */
 export function tick(): void {
+  if (isNative()) {
+    send(selectionFeedback())
+
+    return
+  }
+
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return
 
   navigator.vibrate(MS)
+}
+
+/** A gesture that reached the point where letting go does something. Native only. */
+export function thud(): void {
+  if (isNative()) send(impactFeedback('medium'))
+}
+
+/** Something was finished: a bill that is now paid. Native only. */
+export function done(): void {
+  if (isNative()) send(notificationFeedback('success'))
+}
+
+/** An iPad, or vibration turned off in the settings, answers with an error. */
+function send(feedback: Promise<unknown>): void {
+  feedback.catch(() => undefined)
 }

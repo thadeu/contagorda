@@ -60,11 +60,14 @@ deployment "contagorda" "api" {
     # Logs go to stdout, where `vd logs` can see them.
     RAILS_LOG_TO_STDOUT = "1"
 
-    # Five threads in one worker: five requests at once, five database
-    # connections. Both numbers matter — `max_connections` on the shared
-    # Postgres is sized against this.
+    # Five threads: five requests at once, five database connections. The
+    # number matters — `max_connections` on the shared Postgres is sized
+    # against it.
+    #
+    # Zero workers is Puma's single mode: one process, with no master beside
+    # it. "1" would run a master and one worker.
     RAILS_MAX_THREADS = "5"
-    WEB_CONCURRENCY   = "1"
+    WEB_CONCURRENCY   = "0"
 
     # The job queue runs inside Puma — see config/puma.rb. It shares the five
     # connections above with the request threads, which is why queue.yml asks
